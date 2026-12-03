@@ -49,6 +49,11 @@ jobs:
               helm lint "$chart"
             fi
           done
+    
+      - name: Configure Git
+        run: |
+          git config --global user.name "$GITHUB_ACTOR"
+          git config --global user.email "$GITHUB_ACTOR@users.noreply.github.com"
 
       # 5. 发布 Chart
       - name: Run chart releaser
