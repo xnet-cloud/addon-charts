@@ -1,0 +1,31 @@
+apiVersion: v1
+entries:
+  addon:
+  - apiVersion: v2
+    created: "2026-12-03T08:03:09.730335828Z"
+    description: XNET Cloud Platform Charts
+    digest: ae7d05aaf8e85fa6dad34be6a655bff1a39a87da7b88a6bff4d7ee9dba2d94c0
+    name: addon
+    type: application
+    urls:
+    - https://github.com/xnet-cloud/addon-charts/releases/download/addon-0.1.0/addon-0.1.0.tgz
+    version: 0.1.0
+  xnet-cloud:
+  - apiVersion: v2
+    appVersion: v1.10.0
+    created: "2026-12-03T08:03:09.868861109Z"
+    description: XNET Cloud Platform.
+    digest: 7063e856035a897cfd2cebbc48993dc96ad7b501d927c04d60f88853668a2e5a
+    home: https://xnet-cloud.io/
+    keywords:
+    - xnet-cloud
+    maintainers:
+    - name: XNET-CLOUD
+    name: xnet-cloud
+    sources:
+    - https://github.com/xxnet-cloud/xnet-cloud
+    type: application
+    urls:
+    - https://github.com/xnet-cloud/addon-charts/releases/download/xnet-cloud-0.1.0/xnet-cloud-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-03T08:03:09.868868239Z"
