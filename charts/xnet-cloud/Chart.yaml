@@ -1,0 +1,12 @@
+apiVersion: v2
+name: xnet-cloud
+description: XNET Cloud Platform.
+type: application
+version: 0.1.0
+appVersion: "v1.10.0"
+home: https://xnet-cloud.io/
+sources:
+  - https://github.com/xxnet-cloud/xnet-cloud
+keywords: [xnet-cloud]
+maintainers:
+  - name: XNET-CLOUD
