@@ -1,0 +1,8 @@
+kubevirtMacvtap:
+  enabled: false
+
+observability:
+  enabled: false
+
+scheduler:
+  enabled: false
