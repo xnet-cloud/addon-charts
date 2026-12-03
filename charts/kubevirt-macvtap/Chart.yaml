@@ -2,7 +2,7 @@ apiVersion: v2
 name: kubevirt-macvtap
 description: Self-contained KubeVirt, Multus, and Macvtap networking chart with embedded manifests.
 type: application
-version: 0.6.8
+version: 0.6.9
 appVersion: "v1.10.0"
 home: https://kubevirt.io/
 sources:
