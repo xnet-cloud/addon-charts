@@ -10,6 +10,31 @@ entries:
     urls:
     - https://github.com/xnet-cloud/addon-charts/releases/download/addon-0.1.0/addon-0.1.0.tgz
     version: 0.1.0
+  kubevirt-macvtap:
+  - apiVersion: v2
+    appVersion: v1.10.0
+    created: "2026-12-03T08:10:26.498669896Z"
+    description: Self-contained KubeVirt, Multus, and Macvtap networking chart with
+      embedded manifests.
+    digest: d35ba181c94653939ad01cfdfb2e5b171471437c46f60561a99ab23beed27df8
+    home: https://kubevirt.io/
+    keywords:
+    - kubevirt
+    - macvtap
+    - multus
+    - virtualization
+    - networking
+    maintainers:
+    - name: XNET-CLOUD
+    name: kubevirt-macvtap
+    sources:
+    - https://github.com/kubevirt/kubevirt
+    - https://github.com/kubevirt/macvtap-cni
+    - https://github.com/k8snetworkplumbingwg/network-resources-injector
+    type: application
+    urls:
+    - https://github.com/xnet-cloud/addon-charts/releases/download/kubevirt-macvtap-0.6.9/kubevirt-macvtap-0.6.9.tgz
+    version: 0.6.9
   xnet-cloud:
   - apiVersion: v2
     appVersion: v1.10.0
@@ -28,4 +53,4 @@ entries:
     urls:
     - https://github.com/xnet-cloud/addon-charts/releases/download/xnet-cloud-0.1.0/xnet-cloud-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T08:03:09.868868239Z"
+generated: "2026-12-03T08:10:26.498681969Z"
