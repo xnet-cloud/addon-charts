@@ -8,23 +8,23 @@ type: application
 
 version: 0.1.0
 
-dependencies:
-  - name: xnet-cloud
-    version: 0.1.0
-    repository: file://../xnet-cloud
-    condition: scheduler.enabled
+# dependencies:
+#   - name: xnet-cloud
+#     version: 0.1.0
+#     repository: file://../xnet-cloud
+#     condition: scheduler.enabled
 
-  - name: kubevirt-macvtap
-    version: 0.1.0
-    repository: file://../kubevirt-macvtap
-    condition: kubevirtMacvtap.enabled
+#   - name: kubevirt-macvtap
+#     version: 0.1.0
+#     repository: file://../kubevirt-macvtap
+#     condition: kubevirtMacvtap.enabled
 
-  - name: vessel-observability
-    version: 0.1.0
-    repository: file://../vessel-observability
-    condition: observability.enabled
+#   - name: vessel-observability
+#     version: 0.1.0
+#     repository: file://../vessel-observability
+#     condition: observability.enabled
 
-  - name: xnet-scheduler
-    version: 0.1.0
-    repository: file://../xnet-scheduler
-    condition: scheduler.enabled
+#   - name: xnet-scheduler
+#     version: 0.1.0
+#     repository: file://../xnet-scheduler
+#     condition: scheduler.enabled
