@@ -1,0 +1,82 @@
+namespaceOverride: ""
+multus:
+  enabled: true
+  namespace: kube-system
+  image:
+    repository: ghcr.io/k8snetworkplumbingwg/multus-cni
+    tag: snapshot-thick
+kubevirt:
+  enabled: true
+  name: kubevirt
+  namespace: kubevirt
+  # Set false when the namespace is shared or managed outside this chart.
+  createNamespace: true
+  binding:
+    enabled: true
+    name: macvtap
+    domainAttachmentType: tap
+  useEmulation: true
+macvtap:
+  cni:
+    enabled: true
+    cniBinDir: /opt/cni/bin
+  devicePlugin:
+    enabled: true
+    resourceName: dataplane
+    lowerDevice: eno1
+    mode: bridge
+    capacity: 10
+  image:
+    repository: quay.io/kubevirt/macvtap-cni
+    tag: v0.13.2
+    pullPolicy: IfNotPresent
+  resources:
+    cni:
+      requests:
+        cpu: 10m
+        memory: 15Mi
+    devicePlugin:
+      requests:
+        cpu: 60m
+        memory: 30Mi
+networkResourcesInjector:
+  enabled: true
+  namespace: kube-system
+  image:
+    repository: ghcr.io/k8snetworkplumbingwg/network-resources-injector
+    tag: v1.8.0
+    pullPolicy: IfNotPresent
+  replicas: 2
+  resources:
+    requests:
+      cpu: 250m
+      memory: 50Mi
+    limits:
+      cpu: 500m
+      memory: 200Mi
+  insecure: true
+nad:
+  enabled: true
+  name: macvtap-vm-test
+  namespace: default
+  mtu: 1500
+  cniVersion: "0.3.1"
+
+# Cleanup behavior used during `helm uninstall`.
+cleanup:
+  enabled: true
+  # Must include /bin/sh and kubectl; keep kubectl within one minor version of the cluster.
+  image:
+    repository: alpine/kubectl
+    tag: "1.33.4"
+    pullPolicy: IfNotPresent
+  timeout: 15m
+  activeDeadlineSeconds: 3600
+  # Delete VM/VMI API objects on uninstall. PVCs and backing storage are NOT deleted.
+  # Keep false to protect VM definitions; set true for a fully disposable lab.
+  deleteVirtualMachines: true
+
+# Image used by the independent pre-delete host cleanup DaemonSet.
+hostCleanup:
+  image: busybox
+  tag: "1.36.1"

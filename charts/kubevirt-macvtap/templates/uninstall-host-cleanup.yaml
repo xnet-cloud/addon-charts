@@ -1,0 +1,74 @@
+{{- if and .Values.cleanup.enabled (or .Values.macvtap.cni.enabled .Values.multus.enabled) }}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ include "kubevirt-macvtap.fullname" . }}-host-cleanup
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "10"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kubevirt-macvtap-host-cleanup
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kubevirt-macvtap-host-cleanup
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+        - operator: Exists
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: remove-chart-owned-cni-files
+          image: "{{ .Values.hostCleanup.image }}:{{ .Values.hostCleanup.tag }}"
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              {{- if .Values.macvtap.cni.enabled }}
+              rm -f /host-cni/macvtap
+              {{- end }}
+              {{- if .Values.multus.enabled }}
+              rm -f /host-cni/multus-shim /host-cni/multus
+              rm -f /host-net.d/00-multus.conf /host-net.d/00-multus.conflist
+              {{- end }}
+              echo "Removed CNI files owned by Helm release {{ .Release.Name }} on node ${NODE_NAME}"
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          volumeMounts:
+            - name: cni-bin
+              mountPath: /host-cni
+            - name: cni-conf
+              mountPath: /host-net.d
+      containers:
+        - name: hold-until-hook-cleanup
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 1m
+              memory: 4Mi
+      volumes:
+        - name: cni-bin
+          hostPath:
+            path: {{ .Values.macvtap.cni.cniBinDir }}
+            type: DirectoryOrCreate
+        - name: cni-conf
+          hostPath:
+            path: /etc/cni/net.d
+            type: DirectoryOrCreate
+{{- end }}

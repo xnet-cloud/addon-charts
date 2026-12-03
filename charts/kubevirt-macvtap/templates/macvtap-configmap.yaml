@@ -1,0 +1,20 @@
+{{- if .Values.macvtap.devicePlugin.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-macvtap-deviceplugin-config
+  namespace: {{ include "kubevirt-macvtap.namespace" . }}
+  labels:
+    app.kubernetes.io/name: kubevirt-macvtap
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+  DP_MACVTAP_CONF: |
+    [
+      {
+        "name": {{ .Values.macvtap.devicePlugin.resourceName | quote }},
+        "lowerDevice": {{ .Values.macvtap.devicePlugin.lowerDevice | quote }},
+        "mode": {{ .Values.macvtap.devicePlugin.mode | quote }},
+        "capacity": {{ .Values.macvtap.devicePlugin.capacity }}
+      }
+    ]
+{{- end }}

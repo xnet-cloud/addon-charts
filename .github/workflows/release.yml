@@ -1,0 +1,57 @@
+
+name: Release Helm Charts
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: helm-chart-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Package and Release Charts
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 获取完整 Git 历史
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      # 2. 安装 Helm
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      # 3. 构建总入口 Chart 的本地依赖
+      - name: Build umbrella chart dependencies
+        shell: bash
+        run: |
+          if [ -f charts/xnet-cloud/Chart.yaml ]; then
+            helm dependency build charts/xnet-cloud
+          fi
+
+      # 4. 检查所有子 Chart
+      - name: Lint charts
+        shell: bash
+        run: |
+          for chart in charts/*; do
+            if [ -f "$chart/Chart.yaml" ]; then
+              echo "Linting $chart"
+              helm lint "$chart"
+            fi
+          done
+
+      # 5. 发布 Chart
+      - name: Run chart releaser
+        uses: helm/chart-releaser-action@v1.7.0
+        env:
+          CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"

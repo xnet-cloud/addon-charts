@@ -1,0 +1,24 @@
+{{- if .Values.kubevirt.enabled }}
+apiVersion: kubevirt.io/v1
+kind: KubeVirt
+metadata:
+  name: {{ .Values.kubevirt.name }}
+  namespace: {{ .Values.kubevirt.namespace }}
+spec:
+  imagePullPolicy: IfNotPresent
+  {{- if or .Values.kubevirt.binding.enabled .Values.kubevirt.useEmulation }}
+  configuration:
+    {{- if .Values.kubevirt.binding.enabled }}
+    network:
+      binding:
+        {{ .Values.kubevirt.binding.name }}:
+          domainAttachmentType: {{ .Values.kubevirt.binding.domainAttachmentType | quote }}
+    {{- end }}
+    developerConfiguration:
+      disabledFeatureGates:
+      - ImageVolume
+    {{- if .Values.kubevirt.useEmulation }}
+      useEmulation: true
+    {{- end }}
+  {{- end }}
+{{- end }}

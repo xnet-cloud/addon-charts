@@ -1,0 +1,14 @@
+apiVersion: v2
+name: kubevirt-macvtap
+description: Self-contained KubeVirt, Multus, and Macvtap networking chart with embedded manifests.
+type: application
+version: 0.6.7
+appVersion: "v1.10.0"
+home: https://kubevirt.io/
+sources:
+  - https://github.com/kubevirt/kubevirt
+  - https://github.com/kubevirt/macvtap-cni
+  - https://github.com/k8snetworkplumbingwg/network-resources-injector
+keywords: [kubevirt, macvtap, multus, virtualization, networking]
+maintainers:
+  - name: XNET-CLOUD

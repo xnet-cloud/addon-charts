@@ -1,0 +1,17 @@
+{{- if .Values.nad.enabled }}
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: {{ .Values.nad.name }}
+  namespace: {{ .Values.nad.namespace }}
+  annotations:
+    k8s.v1.cni.cncf.io/resourceName: "macvtap.network.kubevirt.io/{{ .Values.macvtap.devicePlugin.resourceName }}"
+spec:
+  config: |
+    {
+      "cniVersion": {{ .Values.nad.cniVersion | quote }},
+      "name": {{ .Values.nad.name | quote }},
+      "type": "macvtap",
+      "mtu": {{ .Values.nad.mtu }}
+    }
+{{- end }}

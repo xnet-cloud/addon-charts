@@ -1,0 +1,11 @@
+KubeVirt Macvtap chart installed.
+
+KubeVirt is installed with the Macvtap binding configured when enabled.
+
+Check:
+  kubectl get kubevirt kubevirt -n kubevirt
+  kubectl get pods -n kubevirt
+  kubectl get pods,ds -n {{ include "kubevirt-macvtap.namespace" . }}
+{{- if .Values.nad.enabled }}
+  kubectl get net-attach-def -n {{ .Values.nad.namespace }}
+{{- end }}
