@@ -1,0 +1,6 @@
+.state/
+*.log
+*.key
+*.pem
+*.pub
+*.bak

@@ -1,0 +1,24 @@
+# 可选。普通 Pod 经集群主网络对 EIP 做 ICMP 探测，不能代替 SSH 登录测试。
+# 需要宿主机和上游网络已经具备相应的往返路由。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vfip-lan-icmp-check
+  namespace: vm-fip-test
+  labels:
+    lab: vm-fip-test
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 90
+  automountServiceAccountToken: false
+  containers:
+    - name: ping
+      image: docker.io/library/busybox:1.37.0
+      imagePullPolicy: IfNotPresent
+      command: ["ping"]
+      args: ["-c", "3", "-W", "3", "192.168.21.156"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+          add: ["NET_RAW"]

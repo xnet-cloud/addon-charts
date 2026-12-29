@@ -1,0 +1,15 @@
+# 外部子网只开放两个已预留的 LAN 地址，变更时同步修改 excludeIps。
+# .157 给一个 VPC 的外部端口，.156 给一个 NAT EIP。多个 VPC 并用时须扩池并分配不同地址。
+apiVersion: kubeovn.io/v1
+kind: Subnet
+metadata:
+  name: vfip-lan
+spec:
+  protocol: IPv4
+  vlan: vfip-lan-vlan
+  cidrBlock: 192.168.20.0/22
+  gateway: 192.168.23.1
+  # 排除区间包含首尾地址，池中只留下 .156 和 .157。
+  excludeIps:
+    - 192.168.20.1..192.168.21.155
+    - 192.168.21.158..192.168.23.254

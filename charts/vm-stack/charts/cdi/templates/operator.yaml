@@ -1,0 +1,36 @@
+{{- $manifest := .Files.Get "files/operator.yaml" -}}
+{{- $registry := ((.Values.global | default dict).registry | default dict).address | default "" | trimSuffix "/" -}}
+{{- $images := dict -}}
+{{- range $key, $image := .Values.images -}}
+  {{- if $registry }}{{ $image = printf "%s/%s" $registry (base $image) }}{{ end -}}
+  {{- $_ := set $images $key $image -}}
+{{- end -}}
+{{- $envImages := dict
+    "APISERVER_IMAGE" "cdi-apiserver"
+    "CONTROLLER_IMAGE" "cdi-controller"
+    "IMPORTER_IMAGE" "cdi-importer"
+    "CLONER_IMAGE" "cdi-cloner"
+    "UPLOAD_PROXY_IMAGE" "cdi-uploadproxy"
+    "UPLOAD_SERVER_IMAGE" "cdi-uploadserver"
+    "OVIRT_POPULATOR_IMAGE" "cdi-importer" -}}
+{{- $docs := regexSplit "(?m)^---[ \\t]*\\r?$" $manifest -1 -}}
+{{- $deploy := last $docs | fromYaml -}}
+{{- if ne $deploy.kind "Deployment" }}{{ fail "Expected cdi-operator Deployment at end of operator.yaml" }}{{ end -}}
+{{- $operator := first $deploy.spec.template.spec.containers -}}
+{{- if ne $deploy.metadata.name "cdi-operator" }}{{ fail "Unexpected operator Deployment" }}{{ end -}}
+{{- with .Values.operator -}}
+  {{- if hasKey . "replicas" }}{{ $_ := set $deploy.spec "replicas" .replicas }}{{ end -}}
+  {{- if hasKey . "nodeSelector" }}{{ $_ := set $deploy.spec.template.spec "nodeSelector" .nodeSelector }}{{ end -}}
+  {{- with .resources }}{{ $_ := set $operator "resources" . }}{{ end -}}
+  {{- with .imagePullPolicy }}{{ $_ := set $operator "imagePullPolicy" . }}{{ end -}}
+{{- end -}}
+{{- $_ := set $operator "image" (required "Missing cdi.images.cdi-operator" (get $images "cdi-operator")) -}}
+{{- range $item := $operator.env -}}
+  {{- if hasSuffix "_IMAGE" $item.name -}}
+    {{- $key := required (printf "Unknown CDI image variable %s" $item.name) (get $envImages $item.name) -}}
+    {{- $_ := set $item "value" (required (printf "Missing cdi.images.%s" $key) (get $images $key)) -}}
+  {{- end -}}
+{{- end -}}
+{{ join "---" (initial $docs) | trim }}
+---
+{{ $deploy | toYaml }}

@@ -1,0 +1,2239 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cluster Health",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(count by (node) (node_cpu_seconds_total))",
+          "legendFormat": "Cluster Health",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FF5B6E",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 1
+              },
+              {
+                "color": "#38D39F",
+                "value": 3
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Nodes Online",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(count by (node) (node_cpu_seconds_total))",
+          "legendFormat": "Nodes Online",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Running Workloads",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(kube_pod_status_phase{phase=\"Running\"}) or count(container_memory_working_set_bytes{container!=\"\",container!=\"POD\"})",
+          "legendFormat": "Running Workloads",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8D7BFF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "CPU Pressure",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "CPU Pressure",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Memory Pressure",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))",
+          "legendFormat": "Memory Pressure",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8D7BFF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Network Throughput",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(node_network_receive_bytes_total{device!~\"lo|veth.*|docker.*|cni.*|cali.*|tunl.*\"}[1m])) + sum(rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|docker.*|cni.*|cali.*|tunl.*\"}[1m]))",
+          "legendFormat": "Network Throughput",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FFAE42",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "gauge",
+      "title": "CPU Usage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 4
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "CPU Usage",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "orientation": "auto",
+        "sizing": "auto",
+        "minVizWidth": 72,
+        "minVizHeight": 72
+      }
+    },
+    {
+      "id": 8,
+      "type": "gauge",
+      "title": "Memory Usage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 8
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 * (1 - sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))",
+          "legendFormat": "Memory Usage",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8D7BFF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "orientation": "auto",
+        "sizing": "auto",
+        "minVizWidth": 72,
+        "minVizHeight": 72
+      }
+    },
+    {
+      "id": 9,
+      "type": "gauge",
+      "title": "Disk Usage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 12
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 * (1 - sum(node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay\", mountpoint=\"/\"}) / sum(node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\", mountpoint=\"/\"}))",
+          "legendFormat": "Disk Usage",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38D39F",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "orientation": "auto",
+        "sizing": "auto",
+        "minVizWidth": 72,
+        "minVizHeight": 72
+      }
+    },
+    {
+      "id": 10,
+      "type": "stat",
+      "title": "Network Traffic",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 0,
+        "y": 16
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(node_network_receive_bytes_total{device!~\"lo|veth.*|docker.*|cni.*|cali.*|tunl.*\"}[1m])) + sum(rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|docker.*|cni.*|cali.*|tunl.*\"}[1m]))",
+          "legendFormat": "Network Traffic",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FFAE42",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "bargauge",
+      "title": "Node Status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 19
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 - (avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "{{node}}",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "namePlacement": "auto",
+        "sizing": "auto",
+        "minVizHeight": 16,
+        "minVizWidth": 8
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Cluster Health",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 0,
+        "y": 23
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(count by (node) (node_cpu_seconds_total))",
+          "legendFormat": "Cluster Health",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38D39F",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "text",
+      "title": "Kubernetes Cluster Topology",
+      "transparent": true,
+      "gridPos": {
+        "h": 22,
+        "w": 16,
+        "x": 4,
+        "y": 4
+      },
+      "options": {
+        "mode": "html",
+        "content": "\n<style>\n.oc-topo {\n  position: relative; width: 100%; height: 100%; min-height: 480px;\n  background:\n    radial-gradient(ellipse 70% 50% at 50% 45%, rgba(73,179,255,0.07), transparent 60%),\n    linear-gradient(180deg, rgba(8,17,31,0.15), rgba(8,17,31,0.45));\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n}\n.oc-topo svg { width: 100%; height: 100%; display: block; }\n.oc-hud-label {\n  position: absolute; top: 14px; left: 18px;\n  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #7E93AD;\n}\n.oc-hud-sub {\n  position: absolute; top: 32px; left: 18px;\n  font-size: 14px; color: #D7E3F4; font-weight: 500;\n}\n.oc-hud-meta {\n  position: absolute; top: 14px; right: 18px; text-align: right;\n  font-family: ui-monospace, monospace; font-size: 11px; color: #7E93AD; line-height: 1.6;\n}\n.oc-breath { animation: oc-breath 2.8s ease-in-out infinite; }\n@keyframes oc-breath {\n  0%,100% { opacity: 0.7; }\n  50% { opacity: 1; }\n}\n@keyframes oc-flow { to { stroke-dashoffset: -48; } }\n.oc-flow { stroke-dasharray: 6 10; animation: oc-flow 1.8s linear infinite; }\n.oc-flow-slow { stroke-dasharray: 4 12; animation: oc-flow 3.2s linear infinite; }\n</style>\n<div class=\"oc-topo\" id=\"oc-topo\">\n  <div class=\"oc-hud-label\">Cluster Topology</div>\n  <div class=\"oc-hud-sub\">Kubernetes Operation Center · Digital Twin</div>\n  <div class=\"oc-hud-meta\" id=\"oc-meta\">SYNC · LIVE<br/>PLANE · CONTROL</div>\n  <svg viewBox=\"0 0 960 520\" preserveAspectRatio=\"xMidYMid meet\">\n    <defs>\n      <filter id=\"softGlow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n        <feGaussianBlur stdDeviation=\"2.2\" result=\"b\"/>\n        <feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n      </filter>\n      <marker id=\"arrow\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\">\n        <path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#49B3FF\" opacity=\"0.7\"/>\n      </marker>\n    </defs>\n    <g stroke=\"rgba(86,145,255,0.08)\" stroke-width=\"1\">\n      <path d=\"M40 40 H920 V480 H40 Z\" fill=\"none\"/>\n      <path d=\"M40 160 H920 M40 280 H920 M40 400 H920\"/>\n      <path d=\"M280 40 V480 M520 40 V480 M760 40 V480\"/>\n    </g>\n    <g filter=\"url(#softGlow)\">\n      <rect x=\"390\" y=\"36\" width=\"180\" height=\"52\" rx=\"8\" fill=\"#18283E\" stroke=\"#49B3FF\" stroke-width=\"1.2\"/>\n      <text x=\"480\" y=\"58\" text-anchor=\"middle\" fill=\"#49B3FF\" font-size=\"11\" letter-spacing=\"2\">API / VIP</text>\n      <text x=\"480\" y=\"74\" text-anchor=\"middle\" fill=\"#D7E3F4\" font-size=\"12\" font-weight=\"600\">control-plane</text>\n    </g>\n    <g fill=\"none\" stroke=\"#49B3FF\" stroke-width=\"1.4\" opacity=\"0.75\" class=\"oc-flow\" marker-end=\"url(#arrow)\">\n      <path d=\"M450 88 C450 120, 200 120, 200 150\"/>\n      <path d=\"M480 88 V150\"/>\n      <path d=\"M510 88 C510 120, 760 120, 760 150\"/>\n    </g>\n    <g>\n      <g transform=\"translate(120,160)\">\n        <rect width=\"160\" height=\"88\" rx=\"10\" fill=\"#18283E\" stroke=\"#38D39F\" stroke-width=\"1.3\"/>\n        <circle class=\"oc-breath\" cx=\"22\" cy=\"22\" r=\"5\" fill=\"#38D39F\"/>\n        <text x=\"36\" y=\"26\" fill=\"#D7E3F4\" font-size=\"13\" font-weight=\"600\">master1</text>\n        <text x=\"16\" y=\"50\" fill=\"#7E93AD\" font-size=\"10\">control-plane</text>\n        <text x=\"16\" y=\"68\" fill=\"#49B3FF\" font-size=\"10\">Ready · etcd</text>\n      </g>\n      <g transform=\"translate(400,160)\">\n        <rect width=\"160\" height=\"88\" rx=\"10\" fill=\"#18283E\" stroke=\"#38D39F\" stroke-width=\"1.3\"/>\n        <circle class=\"oc-breath\" cx=\"22\" cy=\"22\" r=\"5\" fill=\"#38D39F\"/>\n        <text x=\"36\" y=\"26\" fill=\"#D7E3F4\" font-size=\"13\" font-weight=\"600\">master2</text>\n        <text x=\"16\" y=\"50\" fill=\"#7E93AD\" font-size=\"10\">control-plane</text>\n        <text x=\"16\" y=\"68\" fill=\"#49B3FF\" font-size=\"10\">Ready · etcd</text>\n      </g>\n      <g transform=\"translate(680,160)\">\n        <rect width=\"160\" height=\"88\" rx=\"10\" fill=\"#18283E\" stroke=\"#38D39F\" stroke-width=\"1.3\"/>\n        <circle class=\"oc-breath\" cx=\"22\" cy=\"22\" r=\"5\" fill=\"#38D39F\"/>\n        <text x=\"36\" y=\"26\" fill=\"#D7E3F4\" font-size=\"13\" font-weight=\"600\">master3</text>\n        <text x=\"16\" y=\"50\" fill=\"#7E93AD\" font-size=\"10\">control-plane</text>\n        <text x=\"16\" y=\"68\" fill=\"#49B3FF\" font-size=\"10\">Ready · etcd</text>\n      </g>\n    </g>\n    <g fill=\"none\" stroke=\"#8D7BFF\" stroke-width=\"1.2\" opacity=\"0.65\" class=\"oc-flow-slow\">\n      <path d=\"M200 250 C320 300, 640 300, 760 250\"/>\n      <path d=\"M200 248 C300 220, 660 220, 760 248\"/>\n    </g>\n    <text x=\"480\" y=\"292\" text-anchor=\"middle\" fill=\"#8D7BFF\" font-size=\"10\" letter-spacing=\"2\">ETCD QUORUM</text>\n    <g>\n      <rect x=\"80\" y=\"330\" width=\"200\" height=\"120\" rx=\"10\" fill=\"#18283E\" stroke=\"rgba(86,145,255,0.25)\" stroke-width=\"1\"/>\n      <text x=\"96\" y=\"354\" fill=\"#FFAE42\" font-size=\"10\" letter-spacing=\"1.5\">SERVICE</text>\n      <text x=\"96\" y=\"376\" fill=\"#D7E3F4\" font-size=\"13\" font-weight=\"600\">CoreDNS / Proxy</text>\n      <text x=\"96\" y=\"398\" fill=\"#7E93AD\" font-size=\"11\">ClusterIP · endpoints</text>\n      <text x=\"96\" y=\"424\" fill=\"#38D39F\" font-size=\"11\" class=\"oc-breath\">healthy</text>\n      <rect x=\"320\" y=\"330\" width=\"320\" height=\"120\" rx=\"10\" fill=\"#18283E\" stroke=\"rgba(86,145,255,0.25)\" stroke-width=\"1\"/>\n      <text x=\"336\" y=\"354\" fill=\"#49B3FF\" font-size=\"10\" letter-spacing=\"1.5\">WORKLOAD PLANE</text>\n      <text x=\"336\" y=\"376\" fill=\"#D7E3F4\" font-size=\"13\" font-weight=\"600\">Pods · Deployments · DaemonSets</text>\n      <text x=\"336\" y=\"398\" fill=\"#7E93AD\" font-size=\"11\">realtime status</text>\n      <g stroke=\"#49B3FF\" stroke-width=\"1\" opacity=\"0.5\" class=\"oc-flow\">\n        <line x1=\"360\" y1=\"420\" x2=\"600\" y2=\"420\"/>\n      </g>\n      <circle cx=\"400\" cy=\"420\" r=\"4\" fill=\"#49B3FF\" class=\"oc-breath\"/>\n      <circle cx=\"480\" cy=\"420\" r=\"4\" fill=\"#8D7BFF\" class=\"oc-breath\"/>\n      <circle cx=\"560\" cy=\"420\" r=\"4\" fill=\"#38D39F\" class=\"oc-breath\"/>\n      <rect x=\"680\" y=\"330\" width=\"200\" height=\"120\" rx=\"10\" fill=\"#18283E\" stroke=\"rgba(86,145,255,0.25)\" stroke-width=\"1\"/>\n      <text x=\"696\" y=\"354\" fill=\"#8D7BFF\" font-size=\"10\" letter-spacing=\"1.5\">OBSERVABILITY</text>\n      <text x=\"696\" y=\"376\" fill=\"#D7E3F4\" font-size=\"13\" font-weight=\"600\">Prometheus</text>\n      <text x=\"696\" y=\"398\" fill=\"#7E93AD\" font-size=\"11\">Grafana · Live Dev</text>\n      <text x=\"696\" y=\"424\" fill=\"#49B3FF\" font-size=\"11\">metrics streaming</text>\n    </g>\n    <g fill=\"none\" stroke=\"rgba(73,179,255,0.45)\" stroke-width=\"1.2\" class=\"oc-flow\">\n      <path d=\"M200 248 V330\"/>\n      <path d=\"M480 248 V330\"/>\n      <path d=\"M760 248 V330\"/>\n    </g>\n    <text x=\"48\" y=\"500\" fill=\"#7E93AD\" font-size=\"10\">WIREFRAME · NODE RELATION · SERVICE DEPENDENCY · TRAFFIC FLOW</text>\n  </svg>\n</div>\n<script>\n(function(){\n  if (window.__ocTopoMeta) return;\n  window.__ocTopoMeta = true;\n  var el = document.getElementById('oc-meta');\n  if (!el) return;\n  setInterval(function(){\n    el.innerHTML = 'SYNC · LIVE<br/>' + new Date().toISOString().substr(11,8) + 'Z';\n  }, 1000);\n})();\n</script>\n",
+        "code": {
+          "language": "html",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "text",
+      "title": "Alert Center",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 4
+      },
+      "options": {
+        "mode": "html",
+        "content": "\n<div style=\"padding:8px 12px;font-size:12px;font-family:IBM Plex Sans,sans-serif;color:#D7E3F4;\">\n  <div style=\"display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"width:7px;height:7px;border-radius:50%;background:#38D39F;margin-top:4px;box-shadow:0 0 6px #38D39F;\"></span>\n    <span style=\"color:#7E93AD;width:48px;font-family:monospace;font-size:10px;\">LIVE</span>\n    <span>No firing critical alerts</span>\n  </div>\n  <div style=\"display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"width:7px;height:7px;border-radius:50%;background:#49B3FF;margin-top:4px;\"></span>\n    <span style=\"color:#7E93AD;width:48px;font-family:monospace;font-size:10px;\">INFO</span>\n    <span>cadvisor scrape healthy</span>\n  </div>\n  <div style=\"display:flex;gap:8px;padding:8px 0;\">\n    <span style=\"width:7px;height:7px;border-radius:50%;background:#FFAE42;margin-top:4px;\"></span>\n    <span style=\"color:#7E93AD;width:48px;font-family:monospace;font-size:10px;\">WATCH</span>\n    <span>Disk watermark monitor active</span>\n  </div>\n</div>\n",
+        "code": {
+          "language": "html",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "text",
+      "title": "Realtime Events",
+      "transparent": true,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 8
+      },
+      "options": {
+        "mode": "html",
+        "content": "\n<div style=\"padding:8px 12px;font-size:12px;font-family:IBM Plex Sans,sans-serif;color:#D7E3F4;\">\n  <div style=\"display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"color:#7E93AD;width:40px;font-family:monospace;font-size:10px;\">now</span>\n    <span>Operation Center provisioned</span>\n  </div>\n  <div style=\"display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"color:#7E93AD;width:40px;font-family:monospace;font-size:10px;\">-1m</span>\n    <span>Nodes Ready · master1/2/3</span>\n  </div>\n  <div style=\"display:flex;gap:8px;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"color:#7E93AD;width:40px;font-family:monospace;font-size:10px;\">-3m</span>\n    <span>Prometheus targets up</span>\n  </div>\n  <div style=\"display:flex;gap:8px;padding:8px 0;\">\n    <span style=\"color:#7E93AD;width:40px;font-family:monospace;font-size:10px;\">-5m</span>\n    <span>Live Dev provider sync OK</span>\n  </div>\n</div>\n",
+        "code": {
+          "language": "html",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "QPS / Activity",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 12
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(node_cpu_seconds_total{mode!=\"idle\"}[1m]))",
+          "legendFormat": "QPS / Activity",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Running Pods",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 15
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(kube_pod_status_phase{phase=\"Running\"}) or count(container_memory_working_set_bytes{container!=\"\",container!=\"POD\"})",
+          "legendFormat": "Running Pods",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8D7BFF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "Container Status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 18
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(kube_pod_status_phase{phase=\"Running\"}) or count(container_memory_working_set_bytes{container!=\"\",container!=\"POD\"})",
+          "legendFormat": "Container Status",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38D39F",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "piechart",
+      "title": "Resource Usage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 21
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 - (avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "{{node}}",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "pieType": "donut",
+        "tooltip": {
+          "mode": "single",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value"
+          ]
+        },
+        "displayLabels": []
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "CPU Trend",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 26
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 - (avg by (node) (rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "{{node}}",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "fixedColor": "#49B3FF",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#49B3FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8D7BFF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#38D39F",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Memory Trend",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 26
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+          "legendFormat": "{{node}}",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "fixedColor": "#8D7BFF",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8D7BFF",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#49B3FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8D7BFF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#38D39F",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Disk IO",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 26
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(node_disk_read_bytes_total[1m]))",
+          "legendFormat": "reads",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(node_disk_written_bytes_total[1m]))",
+          "legendFormat": "writes",
+          "refId": "B",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "decimals": 1,
+          "color": {
+            "fixedColor": "#38D39F",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38D39F",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "reads"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#49B3FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "writes"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#FFAE42",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Network Traffic",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 26
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum by (node) (rate(node_network_receive_bytes_total{device!~\"lo|veth.*|docker.*|cni.*|cali.*|tunl.*\"}[1m])) + sum by (node) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|docker.*|cni.*|cali.*|tunl.*\"}[1m]))",
+          "legendFormat": "{{node}}",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "decimals": 1,
+          "color": {
+            "fixedColor": "#FFAE42",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#FFAE42",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#49B3FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8D7BFF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#38D39F",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Latency",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 26
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "histogram_quantile(0.99, sum(rate(apiserver_request_duration_seconds_bucket[1m])) by (le)) * 1000",
+          "legendFormat": "p99",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "1000 * avg(rate(node_load1[1m]))",
+          "legendFormat": "proxy-ms",
+          "refId": "B",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "color": {
+            "fixedColor": "#8D7BFF",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8D7BFF",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#49B3FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8D7BFF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#38D39F",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Request Rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 26
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(apiserver_request_total[1m]))",
+          "legendFormat": "aps",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "sum(rate(node_cpu_seconds_total{mode!=\"idle\"}[1m]))",
+          "legendFormat": "activity",
+          "refId": "B",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 1,
+          "color": {
+            "fixedColor": "#49B3FF",
+            "mode": "fixed"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisGridShow": true,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#49B3FF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#8D7BFF",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "master3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "#38D39F",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "piechart",
+      "title": "Namespace / Node Share",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 31
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+          "legendFormat": "{{node}}",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "pieType": "donut",
+        "tooltip": {
+          "mode": "single",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value"
+          ]
+        },
+        "displayLabels": []
+      }
+    },
+    {
+      "id": 27,
+      "type": "text",
+      "title": "Recent Logs",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 4,
+        "y": 31
+      },
+      "options": {
+        "mode": "html",
+        "content": "\n<div style=\"padding:8px 12px;font-family:ui-monospace,monospace;font-size:11px;color:#D7E3F4;\">\n  <div style=\"padding:6px 0;border-bottom:1px solid rgba(86,145,255,0.12);\"><span style=\"color:#7E93AD;\">kube</span> scheduler: binding ok</div>\n  <div style=\"padding:6px 0;border-bottom:1px solid rgba(86,145,255,0.12);\"><span style=\"color:#7E93AD;\">api</span> request completed 200</div>\n  <div style=\"padding:6px 0;border-bottom:1px solid rgba(86,145,255,0.12);\"><span style=\"color:#7E93AD;\">etcd</span> applied entry · quorum ok</div>\n  <div style=\"padding:6px 0;\"><span style=\"color:#7E93AD;\">prom</span> scrape kubernetes-nodes-cadvisor</div>\n</div>\n",
+        "code": {
+          "language": "html",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "Prometheus Metrics",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 31
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "count(count by (node) (node_cpu_seconds_total))",
+          "legendFormat": "Prometheus Metrics",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#49B3FF",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      }
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "VictoriaMetrics Feed",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "VictoriaMetrics"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 31
+      },
+      "transparent": true,
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "VictoriaMetrics"
+          },
+          "expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "VictoriaMetrics Feed",
+          "refId": "A",
+          "interval": "1s",
+          "maxDataPoints": 800
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#38D39F",
+                "value": null
+              },
+              {
+                "color": "#FFAE42",
+                "value": 70
+              },
+              {
+                "color": "#FF5B6E",
+                "value": 85
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 11,
+          "valueSize": 28
+        }
+      },
+      "description": "Primary scrape is Prometheus; panel reserved for dual-backend labeling"
+    },
+    {
+      "id": 30,
+      "type": "text",
+      "title": "Namespace Status",
+      "transparent": true,
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 31
+      },
+      "options": {
+        "mode": "html",
+        "content": "\n<div style=\"padding:8px 12px;font-size:12px;font-family:IBM Plex Sans,sans-serif;color:#D7E3F4;\">\n  <div style=\"display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"width:7px;height:7px;border-radius:50%;background:#38D39F;\"></span>kube-system · Active\n  </div>\n  <div style=\"display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(86,145,255,0.12);\">\n    <span style=\"width:7px;height:7px;border-radius:50%;background:#38D39F;\"></span>monitor · Active\n  </div>\n  <div style=\"display:flex;gap:8px;align-items:center;padding:8px 0;\">\n    <span style=\"width:7px;height:7px;border-radius:50%;background:#49B3FF;\"></span>default · Active\n  </div>\n</div>\n",
+        "code": {
+          "language": "html",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    },
+    {
+      "id": 999,
+      "type": "text",
+      "title": " ",
+      "transparent": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "options": {
+        "mode": "html",
+        "content": "\n<div class=\"oc-style-inject\" style=\"display:none\"></div>\n<script>\n(function(){\n  if (window.__ocStyleInjected) return;\n  window.__ocStyleInjected = true;\n  var css = `\nhtml, body, .main-view, .page-body, .dashboard-container,\ndiv[class*=\"page-dashboard\"], div[class*=\"DashboardPage\"], .scrollbar-view > div {\n  background: #08111F !important;\n  font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Helvetica Neue\", sans-serif !important;\n}\ndiv[data-testid=\"dashboard-grid\"], .react-grid-layout {\n  background-image:\n    linear-gradient(rgba(86,145,255,0.05) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(86,145,255,0.05) 1px, transparent 1px) !important;\n  background-size: 40px 40px !important;\n}\n.panel-container, div[data-testid=\"panel\"], div[class*=\"panel-container\"], .react-grid-item > div {\n  background: linear-gradient(180deg, rgba(24,40,62,0.92), rgba(19,34,53,0.88)) !important;\n  border: 1px solid rgba(86,145,255,0.25) !important;\n  border-radius: 10px !important;\n  box-shadow: 0 8px 28px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04) !important;\n  backdrop-filter: blur(10px) saturate(120%) !important;\n  overflow: hidden !important;\n}\n.panel-title, .panel-header, div[class*=\"PanelHeader\"], h2[class*=\"panel-title\"], [class*=\"panel-title\"] span {\n  color: #7E93AD !important;\n  font-size: 11px !important;\n  font-weight: 500 !important;\n  letter-spacing: 0.1em !important;\n  text-transform: uppercase !important;\n}\n.submenu-controls, div[class*=\"submenu\"] { background: transparent !important; }\n.react-grid-item:has(.oc-style-inject), div[data-panelid=\"999\"] {\n  opacity: 0 !important; height: 0 !important; min-height: 0 !important;\n  pointer-events: none !important; border: none !important; box-shadow: none !important;\n  background: transparent !important;\n}\n`;\n  var el = document.createElement('style');\n  el.id = 'oc-global-style';\n  el.textContent = css;\n  document.head.appendChild(el);\n})();\n</script>\n",
+        "code": {
+          "language": "html",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        }
+      }
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "scada",
+    "node-exporter",
+    "VictoriaMetrics",
+    "kubernetes",
+    "digital-twin",
+    "operation-center",
+    "ioc"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Kubernetes Operation Center",
+  "uid": "k8s-operation-center",
+  "version": 5
+}

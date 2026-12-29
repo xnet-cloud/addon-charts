@@ -1,0 +1,82 @@
+# Kube-OVN 主 CNI。集群须允许 KubeVirt 在 Pod 网络上使用 bridge。
+# 主网卡直连 vfip-primary-private。跨命名空间克隆需已授权且存储支持该克隆方式。
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vfip-primary-vm
+  namespace: vm-fip-test
+  labels:
+    lab: vm-fip-test
+spec:
+  runStrategy: Always
+  dataVolumeTemplates:
+    - metadata:
+        name: vfip-primary-vm-disk
+      spec:
+        source:
+          pvc:
+            namespace: default
+            name: ubuntu-k8s-golden
+        storage:
+          resources:
+            requests:
+              storage: 75Gi
+  template:
+    metadata:
+      labels:
+        lab: vm-fip-test
+        kubevirt.io/domain: vfip-primary-vm
+      annotations:
+        # 地址、MAC 与下面的网卡、cloud-init 和 05-fip.yaml 配套。
+        ovn.kubernetes.io/ip_address: 10.252.0.21
+        ovn.kubernetes.io/mac_address: "02:00:fa:22:06:11"
+    spec:
+      hostname: vfip-primary-vm
+      terminationGracePeriodSeconds: 15
+      domain:
+        cpu:
+          cores: 1
+        resources:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+        devices:
+          disks:
+            - name: os
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: init
+              disk:
+                bus: virtio
+          interfaces:
+            - name: private
+              bridge: {}
+              macAddress: "02:00:fa:22:06:11"
+      networks:
+        - name: private
+          pod: {}
+      volumes:
+        - name: os
+          dataVolume:
+            name: vfip-primary-vm-disk
+        - name: init
+          cloudInitNoCloud:
+            # 登录策略沿用黄金镜像。
+            userData: |
+              #cloud-config
+              hostname: vfip-primary-vm
+            # 只有一张网卡，所有跨网段回包都走 VPC 私网网关。
+            networkData: |
+              version: 2
+              ethernets:
+                private:
+                  match:
+                    macaddress: "02:00:fa:22:06:11"
+                  dhcp4: false
+                  mtu: 1400
+                  addresses:
+                    - 10.252.0.21/24
+                  routes:
+                    - to: 0.0.0.0/0
+                      via: 10.252.0.1

@@ -1,0 +1,12 @@
+{{- if (.Values.kubevirt | default dict).enabled }}
+kubectl -n kubevirt get kubevirt kubevirt
+{{- end }}
+{{- if (.Values.cdi | default dict).enabled }}
+kubectl get cdi cdi
+{{- end }}
+{{- if (.Values.multus | default dict).enabled }}
+kubectl -n kube-system rollout status daemonset/kube-multus-ds
+{{- end }}
+{{- if (index .Values "kube-ovn" | default dict).enabled }}
+kubectl -n kube-system rollout status daemonset/kube-ovn-cni
+{{- end }}

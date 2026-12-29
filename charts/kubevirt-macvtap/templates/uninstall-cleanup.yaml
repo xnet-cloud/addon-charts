@@ -1,6 +1,5 @@
-{{- if and .Values.cleanup.enabled .Values.kubevirt.enabled }}
+{{- if and .Values.cleanup.enabled (or .Values.kubevirt.enabled .Values.cdi.enabled .Values.networkResourcesInjector.enabled) }}
 {{- $name := printf "%s-cleanup" (include "kubevirt-macvtap.fullname" .) | trunc 63 | trimSuffix "-" }}
----
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -20,15 +19,22 @@ metadata:
     helm.sh/hook-weight: "-29"
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 rules:
+{{- if .Values.cdi.enabled }}
+  - apiGroups: ["cdi.kubevirt.io"]
+    resources: ["cdis"]
+    verbs: ["get", "list", "delete"]
+{{- end }}
+{{- if .Values.kubevirt.enabled }}
   - apiGroups: ["kubevirt.io"]
     resources: ["kubevirts", "virtualmachines", "virtualmachineinstances"]
     verbs: ["get", "list", "delete"]
+{{- end }}
   - apiGroups: ["apiregistration.k8s.io"]
     resources: ["apiservices"]
-    verbs: ["get", "list", "watch", "delete"]
+    verbs: ["get", "delete"]
   - apiGroups: ["admissionregistration.k8s.io"]
     resources: ["mutatingwebhookconfigurations", "validatingwebhookconfigurations"]
-    verbs: ["get", "list", "watch", "delete"]
+    verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -61,7 +67,7 @@ rules:
   - apiGroups: [""]
     resources: ["services"]
     resourceNames: ["network-resources-injector-service"]
-    verbs: ["get", "list", "watch", "delete"]
+    verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -94,7 +100,7 @@ rules:
   - apiGroups: [""]
     resources: ["secrets"]
     resourceNames: ["network-resources-injector"]
-    verbs: ["get", "list", "watch", "delete"]
+    verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -142,38 +148,221 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: cleanup-kubevirt
+        - name: cleanup
           image: "{{ .Values.cleanup.image.repository }}:{{ .Values.cleanup.image.tag }}"
           imagePullPolicy: {{ .Values.cleanup.image.pullPolicy }}
-          command: ["/bin/sh", "-ec"]
+          command: ["/bin/sh", "-c"]
           args:
             - |
-              echo "Starting uninstall cleanup for release {{ .Release.Name }}"
-              {{- if .Values.networkResourcesInjector.enabled }}
-              kubectl delete mutatingwebhookconfiguration network-resources-injector-mutating-config --ignore-not-found=true --wait=true
-              kubectl delete service network-resources-injector-service -n {{ .Values.networkResourcesInjector.namespace }} --ignore-not-found=true --wait=true
-              kubectl delete secret network-resources-injector -n kube-system --ignore-not-found=true --wait=true
-              {{- end }}
-              # Remove stale KubeVirt webhooks before deleting the KubeVirt CR.
-              kubectl delete mutatingwebhookconfiguration virt-api-mutator --ignore-not-found=true --wait=true
-              kubectl delete validatingwebhookconfiguration virt-operator-validator virt-api-validator --ignore-not-found=true --wait=true
-              {{- if .Values.cleanup.deleteVirtualMachines }}
-              echo "Deleting VM/VMI API objects in all namespaces; PVCs are preserved"
-              kubectl delete virtualmachines.kubevirt.io --all --all-namespaces --ignore-not-found=true --wait=true --timeout={{ .Values.cleanup.timeout }}
-              kubectl delete virtualmachineinstances.kubevirt.io --all --all-namespaces --ignore-not-found=true --wait=true --timeout={{ .Values.cleanup.timeout }}
-              {{- else }}
-              vmi_list="$(kubectl get virtualmachineinstances.kubevirt.io --all-namespaces -o name)"
-              if [ -n "$vmi_list" ]; then
-                echo "VMI objects still exist. Stop/delete them first, or set cleanup.deleteVirtualMachines=true."
+              set -u
+
+              RELEASE_NAME='{{ .Release.Name }}'
+              CLEANUP_TIMEOUT='{{ .Values.cleanup.timeout | default "120s" }}'
+              DELETE_RETRIES={{ max 1 (int (.Values.cleanup.retryCount | default 3)) }}
+              RETRY_DELAY_SECONDS={{ max 1 (int (.Values.cleanup.retryDelaySeconds | default 5)) }}
+              WARNING_COUNT=0
+              ERROR_COUNT=0
+
+              warn() {
+                echo "WARNING: $*"
+                WARNING_COUNT=$((WARNING_COUNT + 1))
+              }
+
+              fail() {
+                echo "ERROR: $*"
+                ERROR_COUNT=$((ERROR_COUNT + 1))
+              }
+
+              # Retry a command with a bounded exponential backoff.
+              run_with_retry() {
+                description="$1"
+                shift
+                attempt=1
+                delay="$RETRY_DELAY_SECONDS"
+
+                while [ "$attempt" -le "$DELETE_RETRIES" ]; do
+                  if "$@"; then
+                    return 0
+                  fi
+
+                  if [ "$attempt" -lt "$DELETE_RETRIES" ]; then
+                    echo "Retry ${attempt}/${DELETE_RETRIES} for ${description}; waiting ${delay}s"
+                    sleep "$delay"
+                    delay=$((delay * 2))
+                  fi
+                  attempt=$((attempt + 1))
+                done
+
+                echo "ERROR: ${description} failed after ${DELETE_RETRIES} attempts"
+                return 1
+              }
+
+              # Delete a resource. NotFound is treated as success.
+              delete_resource() {
+                description="$1"
+                shift
+                if run_with_retry "$description" kubectl delete "$@" \
+                  --ignore-not-found=true --wait=true --timeout="$CLEANUP_TIMEOUT"; then
+                  return 0
+                fi
+                fail "$description"
+                return 1
+              }
+
+              # Check whether a named resource belongs to this Helm release.
+              # Resources without the Helm release annotation are deliberately
+              # not deleted, preventing this release from removing shared objects.
+              release_owns_resource() {
+                resource="$1"
+                resource_name="$2"
+                resource_namespace="${3:-}"
+                if [ -n "$resource_namespace" ]; then
+                  owner="$(kubectl get "$resource" "$resource_name" -n "$resource_namespace" \
+                    -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name}' 2>/dev/null || true)"
+                else
+                  owner="$(kubectl get "$resource" "$resource_name" \
+                    -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name}' 2>/dev/null || true)"
+                fi
+                [ "$owner" = "$RELEASE_NAME" ]
+              }
+
+              delete_owned_resource() {
+                description="$1"
+                resource="$2"
+                resource_name="$3"
+                resource_namespace="${4:-}"
+
+                if [ -n "$resource_namespace" ]; then
+                  if ! kubectl get "$resource" "$resource_name" -n "$resource_namespace" >/dev/null 2>&1; then
+                    echo "Skipping ${description}: resource does not exist"
+                    return 0
+                  fi
+                else
+                  if ! kubectl get "$resource" "$resource_name" >/dev/null 2>&1; then
+                    echo "Skipping ${description}: resource does not exist"
+                    return 0
+                  fi
+                fi
+
+                if ! release_owns_resource "$resource" "$resource_name" "$resource_namespace"; then
+                  warn "Skipping ${description}: resource is not annotated as owned by Helm release ${RELEASE_NAME}"
+                  return 0
+                fi
+
+                if [ -n "$resource_namespace" ]; then
+                  delete_resource "$description" "$resource" "$resource_name" -n "$resource_namespace"
+                else
+                  delete_resource "$description" "$resource" "$resource_name"
+                fi
+              }
+
+              echo "Starting cleanup for Helm release: ${RELEASE_NAME}"
+
+              # Confirm API server connectivity before making destructive changes.
+              if ! run_with_retry "Kubernetes API readiness check" kubectl get --raw=/readyz; then
+                fail "Kubernetes API is unavailable; cleanup cannot safely continue"
                 exit 1
               fi
+
+              API_RESOURCES=""
+              if ! run_with_retry "Kubernetes API resource discovery" sh -c 'kubectl api-resources -o name >/dev/null'; then
+                fail "Unable to discover Kubernetes API resources"
+                exit 1
+              fi
+              API_RESOURCES="$(kubectl api-resources -o name 2>/dev/null)" || API_RESOURCES=""
+              if [ -z "$API_RESOURCES" ]; then
+                fail "Kubernetes API resource discovery returned an empty result"
+                exit 1
+              fi
+
+              api_resource_exists() {
+                printf '%s\n' "$API_RESOURCES" | grep -Fqx "$1"
+              }
+
+              delete_api_resource() {
+                resource="$1"
+                shift
+                if ! api_resource_exists "$resource"; then
+                  echo "Skipping ${resource}: API is not registered"
+                  return 0
+                fi
+                delete_resource "${resource} cleanup" "$resource" "$@"
+              }
+
+              {{- if .Values.networkResourcesInjector.enabled }}
+              echo "Cleaning Network Resources Injector resources"
+              delete_owned_resource "Injector webhook" mutatingwebhookconfiguration \
+                network-resources-injector-mutating-config
+              delete_owned_resource "Injector service" service \
+                network-resources-injector-service '{{ .Values.networkResourcesInjector.namespace }}'
+              delete_owned_resource "Injector secret" secret \
+                network-resources-injector kube-system
               {{- end }}
-              # Keep virt-operator available to process the KubeVirt CR finalizer.
-              kubectl delete kubevirt {{ .Values.kubevirt.name }} -n {{ .Values.kubevirt.namespace }} --ignore-not-found=true --wait=true --timeout={{ .Values.cleanup.timeout }}
-              kubectl delete apiservice v1.subresources.kubevirt.io --ignore-not-found=true --wait=true
-              kubectl delete mutatingwebhookconfiguration virt-api-mutator --ignore-not-found=true --wait=true
-              kubectl delete validatingwebhookconfiguration virt-operator-validator virt-api-validator --ignore-not-found=true --wait=true
-              echo "KubeVirt and injector cleanup completed"
+
+              {{- if .Values.cdi.enabled }}
+              echo "Cleaning CDI instance"
+              if api_resource_exists cdis.cdi.kubevirt.io; then
+                delete_api_resource cdis.cdi.kubevirt.io cdi
+              else
+                echo "Skipping CDI instance: CDI API is not registered"
+              fi
+              {{- end }}
+
+              {{- if .Values.kubevirt.enabled }}
+              echo "Checking KubeVirt VM instances"
+              VMI_COUNT=0
+              if api_resource_exists virtualmachineinstances.kubevirt.io; then
+                if VMI_LIST="$(kubectl get virtualmachineinstances.kubevirt.io --all-namespaces -o name 2>/dev/null)"; then
+                  if [ -n "$VMI_LIST" ]; then
+                    VMI_COUNT="$(printf '%s\n' "$VMI_LIST" | wc -l | tr -d ' ')"
+                  fi
+                else
+                  fail "Unable to inspect existing VMI objects"
+                fi
+              fi
+
+              {{- if .Values.cleanup.deleteVirtualMachines }}
+              echo "deleteVirtualMachines is enabled; deleting all VM/VMI objects in this cluster"
+              if api_resource_exists virtualmachines.kubevirt.io; then
+                delete_api_resource virtualmachines.kubevirt.io --all --all-namespaces
+              fi
+              if api_resource_exists virtualmachineinstances.kubevirt.io; then
+                delete_api_resource virtualmachineinstances.kubevirt.io --all --all-namespaces
+              fi
+              {{- else }}
+              if [ "$VMI_COUNT" -gt 0 ]; then
+                fail "Found ${VMI_COUNT} VMI object(s). Refusing to remove KubeVirt while VM instances remain. Stop or migrate the VMs, or explicitly enable cleanup.deleteVirtualMachines."
+              fi
+              {{- end }}
+
+              # Do not remove the KubeVirt CR if VM cleanup or VMI inspection failed.
+              if [ "$ERROR_COUNT" -eq 0 ]; then
+                echo "Deleting KubeVirt CR while virt-operator is still available"
+                if api_resource_exists kubevirts.kubevirt.io; then
+                  delete_api_resource kubevirts.kubevirt.io \
+                    '{{ .Values.kubevirt.name }}' -n '{{ .Values.kubevirt.namespace }}'
+                else
+                  echo "Skipping KubeVirt CR: KubeVirt API is not registered"
+                fi
+              fi
+
+              # Remove API registration and webhooks only after the KubeVirt CR
+              # deletion has completed, allowing the operator to process finalizers.
+              if [ "$ERROR_COUNT" -eq 0 ]; then
+                delete_resource "KubeVirt APIService" apiservice \
+                  v1.subresources.kubevirt.io
+                delete_resource "KubeVirt mutating webhook" \
+                  mutatingwebhookconfiguration virt-api-mutator
+                delete_resource "KubeVirt validating webhooks" \
+                  validatingwebhookconfiguration virt-operator-validator virt-api-validator
+              fi
+              {{- end }}
+
+              echo "Cleanup finished: ${WARNING_COUNT} warning(s), ${ERROR_COUNT} error(s)"
+              if [ "$ERROR_COUNT" -gt 0 ]; then
+                exit 1
+              fi
+              exit 0
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

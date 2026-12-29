@@ -1,0 +1,287 @@
+{{- $kv := (.Values.kubevirt | default dict).enabled | default false -}}
+{{- $cdi := (.Values.cdi | default dict).enabled | default false -}}
+{{- $multus := (.Values.multus | default dict).enabled | default false -}}
+{{- $ovn := index .Values "kube-ovn" | default dict -}}
+{{- $net := and $ovn.enabled (ne $ovn.installMode "controlPlaneOnly") | default false -}}
+{{- $clean := .Values.cleanup -}}
+{{- $retire := and $net $clean.deleteCRDs -}}
+{{- $purge := or $clean.labNamespace $clean.removeWorkloads -}}
+{{- if and $clean.removeWorkloads $clean.labNamespace }}
+{{- fail "cleanup.removeWorkloads and cleanup.labNamespace are mutually exclusive" }}
+{{- end }}
+{{- if and $purge (not (and $kv $cdi $multus $retire)) }}
+{{- fail "workload cleanup requires all four components, Kube-OVN data plane and cleanup.deleteCRDs=true" }}
+{{- end }}
+{{- $registry := ((.Values.global | default dict).registry | default dict).address | default "" | trimSuffix "/" -}}
+{{- $image := $clean.image -}}
+{{- if $registry }}{{ $image = printf "%s/%s" $registry (base $image) }}{{ end -}}
+{{- $id := printf "%s-%s" (.Release.Name | trunc 35 | trimSuffix "-") (printf "%s/%s" .Release.Namespace .Release.Name | sha256sum | trunc 8) -}}
+{{- if or $kv $cdi $multus $net }}
+{{- $bootstrap := dict }}
+{{- if $kv }}{{ $_ := set $bootstrap "kubevirts.kubevirt.io" "kubevirt" }}{{ end }}
+{{- if $cdi }}{{ $_ := set $bootstrap "cdis.cdi.kubevirt.io" "cdi" }}{{ end }}
+{{- if $multus }}{{ $_ := set $bootstrap "network-attachment-definitions.k8s.cni.cncf.io" "multus" }}{{ end }}
+
+{{- /* Kube-OVN v1.17.5: use one allowlist for RBAC, dependency checks and deletion. */}}
+{{- $resources := list }}
+{{- if $net }}
+{{- $resources = concat
+    (list "bgp-confs" "dnsnameresolvers" "evpn-confs" "ippools" "ips")
+    (list "iptables-dnat-rules" "iptables-eips" "iptables-fip-rules" "iptables-snat-rules")
+    (list "ovn-dnat-rules" "ovn-eips" "ovn-fips" "ovn-snat-rules" "provider-networks")
+    (list "qos-policies" "router-lb-rules" "security-groups" "subnets" "switch-lb-rules")
+    (list "vips" "vlans" "vpc-dnses" "vpc-egress-gateways" "vpc-nat-gateways" "vpcs") }}
+{{- end }}
+{{- $crds := keys $bootstrap | sortAlpha }}
+{{- range $resources }}{{ $crds = append $crds (printf "%s.kubeovn.io" .) }}{{ end }}
+
+{{- $name := printf "%s-pre-delete" $id }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-30"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ $name }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-29"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+rules:
+  {{- if $purge }}
+  - {apiGroups: [kubevirt.io], resources: [virtualmachines], verbs: [get, watch, delete]}
+  {{- if $clean.removeWorkloads }}
+  - {apiGroups: [kubevirt.io], resources: [virtualmachineinstances], verbs: [get, watch, delete]}
+  - {apiGroups: [cdi.kubevirt.io], resources: [datavolumes], verbs: [get, watch, delete]}
+  - {apiGroups: [""], resources: [persistentvolumeclaims], verbs: [get]}
+  - {apiGroups: [""], resources: [pods], verbs: [get, delete]}
+  {{- else }}
+  - {apiGroups: [kubevirt.io], resources: [virtualmachineinstances], verbs: [get]}
+  - {apiGroups: [cdi.kubevirt.io], resources: [datavolumes], verbs: [get]}
+  {{- end }}
+  - {apiGroups: [k8s.cni.cncf.io], resources: [network-attachment-definitions], verbs: [get, watch, delete]}
+  - {apiGroups: [kubeovn.io], resources: [ovn-fips, ovn-eips, provider-networks, vlans, subnets, vpcs], verbs: [get, watch, delete]}
+  {{- end }}
+  - {apiGroups: [apiextensions.k8s.io], resources: [customresourcedefinitions], verbs: [get]}
+  {{- if $kv }}
+  - {apiGroups: [kubevirt.io], resources: [kubevirts, virtualmachines, virtualmachineinstances, virtualmachineinstancereplicasets], verbs: [list]}
+  - {apiGroups: [pool.kubevirt.io], resources: [virtualmachinepools], verbs: [list]}
+  - apiGroups: [kubevirt.io]
+    resources: [kubevirts]
+    resourceNames: [kubevirt]
+    verbs: [get, watch, delete]
+  {{- end }}
+  {{- if $cdi }}
+  - {apiGroups: [cdi.kubevirt.io], resources: [cdis, datavolumes, dataimportcrons, datasources], verbs: [list]}
+  - apiGroups: [cdi.kubevirt.io]
+    resources: [cdis]
+    resourceNames: [cdi]
+    verbs: [get, watch, delete]
+  {{- end }}
+  {{- if $clean.deleteCRDs }}
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    resourceNames: {{ $crds | toJson }}
+    verbs: [list, watch, delete]
+  {{- end }}
+  {{- if or $multus $net }}
+  - {apiGroups: [k8s.cni.cncf.io], resources: [network-attachment-definitions], verbs: [list]}
+  {{- end }}
+  {{- if $net }}
+  - apiGroups: [kubeovn.io]
+    resources: {{ $resources | toJson }}
+    verbs: [list]
+  {{- if or $clean.deleteCRDs $clean.metadata }}
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [kube-ovn-controller]
+    verbs: [get, list, watch, delete]
+  {{- end }}
+  - {apiGroups: [kubeovn.io], resources: [ips], verbs: [get{{ if $retire }}, watch, delete{{ end }}]}
+  {{- if $retire }}
+  - apiGroups: [kubeovn.io]
+    resources: [subnets]
+    resourceNames: [{{ $ovn.networking.DEFAULT_SUBNET | quote }}, {{ $ovn.networking.NODE_SUBNET | quote }}]
+    verbs: [get, watch, delete]
+  - apiGroups: [kubeovn.io]
+    resources: [vpcs]
+    resourceNames: [{{ $ovn.networking.DEFAULT_VPC | quote }}]
+    verbs: [get, watch, delete]
+  {{- if ne $ovn.installMode "dataPlaneOnly" }}
+  - {apiGroups: [""], resources: [services], resourceNames: [ovn-nb], verbs: [get]}
+  {{- end }}
+  {{- end }}
+  {{- end }}
+  {{- if and $clean.metadata (or $kv $net) }}
+  - {apiGroups: [""], resources: [nodes{{ if $net }}, namespaces{{ end }}], verbs: [get, list, patch]}
+  {{- if $net }}
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    resourceNames: [kube-ovn-controller]
+    verbs: [get, delete]
+  {{- end }}
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ $name }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-28"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ $name }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-26"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ $clean.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: pre-delete
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: true
+      restartPolicy: Never
+      hostNetwork: true
+      nodeSelector: {kubernetes.io/os: linux}
+      tolerations:
+        - {operator: Exists, effect: NoSchedule}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile: {type: RuntimeDefault}
+      {{- if $retire }}
+      # Use the configured kubectl client together with the matching ovn-nbctl.
+      volumes:
+        - name: client
+          emptyDir: {}
+        {{- if $ovn.networking.ENABLE_SSL }}
+        - name: ovn-tls
+          secret:
+            secretName: kube-ovn-tls
+        {{- end }}
+      initContainers:
+        - name: kubectl
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ $clean.imagePullPolicy }}
+          command: ["/bin/sh", "-ec", 'cp "$(command -v kubectl)" /client/kubectl']
+          volumeMounts:
+            - {name: client, mountPath: /client}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+      {{- end }}
+      containers:
+        - name: cleanup
+          {{- if $retire }}
+          image: {{ printf "%s/%s:%s" $ovn.global.registry.address $ovn.global.images.kubeovn.repository $ovn.global.images.kubeovn.tag | quote }}
+          volumeMounts:
+            - {name: client, mountPath: /client, readOnly: true}
+            {{- if $ovn.networking.ENABLE_SSL }}
+            - {name: ovn-tls, mountPath: /var/run/tls, readOnly: true}
+            {{- end }}
+          {{- else }}
+          image: {{ $image | quote }}
+          {{- end }}
+          imagePullPolicy: {{ $clean.imagePullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          env:
+            - {name: HOME, value: /tmp}
+          command: ["/bin/sh", "-eu", "-c"]
+          args:
+            - |
+              {{- if $retire }}
+              export PATH="/client:$PATH"
+              test "$(command -v kubectl)" = /client/kubectl
+              {{- end }}
+              {{- include "vmstack.cleanup" . | nindent 14 }}
+              {{- if or $kv $cdi }}
+              {{- include "vmstack.owned" . | nindent 14 }}
+              {{- end }}
+              {{- if $kv }}
+              check virtualmachines.kubevirt.io virtualmachineinstances.kubevirt.io virtualmachineinstancereplicasets.kubevirt.io virtualmachinepools.pool.kubevirt.io
+              owned kubevirts.kubevirt.io kubevirt/kubevirt
+              {{- end }}
+              {{- if or $multus $net }}
+              check network-attachment-definitions.k8s.cni.cncf.io
+              {{- end }}
+              {{- if $net }}
+              for kind in {{ join " " $resources }}; do check "$kind.kubeovn.io"; done
+              {{- end }}
+              {{- if and $net (or $clean.deleteCRDs $clean.metadata) }}
+              controller=$(kubectl -n {{ $ovn.namespace | quote }} get deployment kube-ovn-controller --ignore-not-found -o jsonpath="$owner")
+              [ -z "$controller" ] || [ "$controller" = "$release" ] || stop "foreign kube-ovn-controller"
+              {{- end }}
+
+              {{- if $cdi }}
+              check datavolumes.cdi.kubevirt.io dataimportcrons.cdi.kubevirt.io datasources.cdi.kubevirt.io
+              owned cdis.cdi.kubevirt.io /cdi
+              {{- end }}
+              [ "$blocked" -eq 0 ] || stop "$blocked dependencies found; no workloads removed"
+              scanning=no
+              {{- if $retire }}
+              {{- include "vmstack.ovn" . | nindent 14 }}
+              {{- if $purge }}
+              remove_workloads
+              {{- end }}
+              {{- end }}
+              {{- if $kv }}
+              remove_instance kubevirts.kubevirt.io kubevirt -n kubevirt
+              {{- end }}
+              {{- if $cdi }}
+              remove_instance cdis.cdi.kubevirt.io cdi
+              {{- if $clean.removeWorkloads }}
+              remove_importers
+              {{- end }}
+              {{- end }}
+              {{- if and $net (or $clean.deleteCRDs $clean.metadata) }}
+              {{- if $retire }}
+              retire_ovn
+              {{- end }}
+              # Stop reconciliation only after native cleanup has finished.
+              remove -n {{ $ovn.namespace | quote }} deployment kube-ovn-controller --cascade=foreground
+              {{- end }}
+              {{- if $clean.deleteCRDs }}
+              {{- include "vmstack.removeCRD" . | nindent 14 }}
+              {{- range $api, $marker := $bootstrap }}
+              remove_crd {{ $api }} {{ $marker }}
+              {{- end }}
+              {{- if $net }}
+              for kind in {{ join " " $resources }}; do remove_crd "$kind.kubeovn.io"; done
+              {{- end }}
+              {{- end }}
+              {{- if and $clean.metadata (or $kv $net) }}
+              {{- include "vmstack.metadata" . | nindent 14 }}
+              {{- end }}
+{{- end }}

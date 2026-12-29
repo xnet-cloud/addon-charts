@@ -1,0 +1,9 @@
+apiVersion: kubeovn.io/v1
+kind: OvnFip
+metadata:
+  name: admin-lab-master
+spec:
+  type: centralized
+  ovnEip: admin-lab-master  # 复用时换成已有 EIP 资源名
+  # <VM>.<命名空间>.<NAD>.<NAD 命名空间>.ovn
+  ipName: lab-master.admin.lab-net.admin.ovn

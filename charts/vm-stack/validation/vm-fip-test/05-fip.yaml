@@ -1,0 +1,14 @@
+# 一对一映射 192.168.21.156 → 10.251.0.11。
+# ovnEip 引用 03-eip.yaml 的资源名，v4Ip 填虚拟机私网 IP。
+# 只删除本文件对应的对象即可解绑，VM 和 EIP 都保留。
+apiVersion: kubeovn.io/v1
+kind: OvnFip
+metadata:
+  name: vfip-eno1-map
+  labels:
+    lab: vm-fip-test
+spec:
+  ovnEip: vfip-eno1-eip
+  vpc: vfip-lan-vpc
+  v4Ip: 10.251.0.11
+  type: centralized

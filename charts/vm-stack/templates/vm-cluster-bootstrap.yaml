@@ -1,0 +1,13 @@
+{{- $bootstrap := .Values.vmCluster.bootstrap -}}
+{{- if $bootstrap.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $bootstrap.name | quote }}
+  namespace: {{ $bootstrap.namespace | quote }}
+data:
+  {{- range $file := list "bootstrap.py" "install.sh" "vm-cluster.service" }}
+  {{ $file }}: |
+    {{- required (printf "missing files/vm-cluster/%s" $file) ($.Files.Get (printf "files/vm-cluster/%s" $file)) | nindent 4 }}
+  {{- end }}
+{{- end }}

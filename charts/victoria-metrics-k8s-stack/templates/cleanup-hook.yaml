@@ -1,0 +1,65 @@
+{{- /*
+统一 pre-delete cleanup Job：子 Chart 只提供 SA/RBAC（createJob: false），
+父 Chart 按安装时启用的组件拼删除列表（可读 grafana-operator.enabled）。
+*/ -}}
+{{- $op := index .Values "victoria-metrics-operator" | default dict -}}
+{{- $cleanup := dig "crds" "cleanup" (dict) $op -}}
+{{- if and ($op.enabled | default false) ($cleanup.enabled | default false) }}
+{{- $fullname := include "vm.stack.cleanup.fullname" . -}}
+{{- $resources := include "vm.stack.cleanup.resources" . | trim -}}
+{{- if empty $resources -}}
+  {{- fail "vm.stack.cleanup.resources: empty delete list" -}}
+{{- end -}}
+{{- $ns := .Release.Namespace -}}
+{{- $img := $cleanup.image | default dict -}}
+{{- $repo := $img.repository | default "registry.k8s.io/kubectl" -}}
+{{- $tag := $img.tag | default "v1.33.4" -}}
+{{- $reg := include "vm.global.registry" . -}}
+{{- $image := ternary (printf "%s/%s:%s" $reg $repo $tag) (printf "%s:%s" $repo $tag) (ne $reg "") -}}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $fullname }}-cleanup-hook
+  namespace: {{ $ns }}
+  labels:
+    app.kubernetes.io/name: victoria-metrics-operator
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    app.kubernetes.io/component: cleanup
+  annotations:
+    "helm.sh/hook": pre-delete
+    "helm.sh/hook-weight": "-3"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      name: {{ $fullname }}-cleanup-hook
+      labels:
+        app.kubernetes.io/name: victoria-metrics-operator
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: cleanup
+    spec:
+      serviceAccountName: {{ $fullname }}-cleanup-hook
+      restartPolicy: OnFailure
+      containers:
+        - name: kubectl
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ $img.pullPolicy | default "IfNotPresent" }}
+          {{- with $cleanup.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          command:
+            - kubectl
+          args:
+            - delete
+            - {{ $resources }}
+            - --all
+            - --namespace={{ $ns }}
+            - --ignore-not-found=true
+            # 必须等待 CR finalizer 由仍在运行的 operator 清掉；--wait=false 会让 Hook
+            # 抢跑，随后 Helm 删掉 operator，vmagent 等 Pod 会概率性残留。
+            - --timeout=10m
+{{- end }}

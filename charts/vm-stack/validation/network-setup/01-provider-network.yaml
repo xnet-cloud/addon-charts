@@ -1,0 +1,12 @@
+# 网管操作。已有相同 ProviderNetwork 时跳过。
+# 将选中节点的物理网卡接入 OVS 可能中断 SSH。先确认带外控制台和回退方案。
+# 请核对节点标签、网卡名和交换机 VLAN。当前示例只操作 master1 的 eno1。
+apiVersion: kubeovn.io/v1
+kind: ProviderNetwork
+metadata:
+  name: vfip-lan
+spec:
+  defaultInterface: eno1
+  nodeSelector:
+    matchLabels:
+      kubernetes.io/hostname: master1

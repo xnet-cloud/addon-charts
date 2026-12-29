@@ -1,10 +1,17 @@
 KubeVirt Macvtap chart installed.
 
 KubeVirt is installed with the Macvtap binding configured when enabled.
+{{- if .Values.cdi.enabled }}
+CDI v{{ .Values.cdi.images.tag }} is installed as the cluster-scoped `cdi` resource.
+{{- end }}
 
 Check:
   kubectl get kubevirt kubevirt -n kubevirt
   kubectl get pods -n kubevirt
+{{- if .Values.cdi.enabled }}
+  kubectl get cdi cdi
+  kubectl get pods -n {{ .Values.cdi.namespace }}
+{{- end }}
   kubectl get pods,ds -n {{ include "kubevirt-macvtap.namespace" . }}
 {{- if .Values.nad.enabled }}
   kubectl get net-attach-def -n {{ .Values.nad.namespace }}

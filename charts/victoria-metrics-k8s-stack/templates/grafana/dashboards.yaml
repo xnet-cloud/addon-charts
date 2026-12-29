@@ -1,0 +1,46 @@
+{{- /* Install local Grafana dashboards from files/grafana/dashboards as GrafanaDashboard CRs */ -}}
+{{- if and .Values.defaultDashboards.enabled .Values.defaultDashboards.grafanaOperator.enabled (index .Values "grafana-operator" "enabled") }}
+{{- $ctx := dict "helm" . }}
+{{- $fullname := include "vm.fullname" $ctx }}
+{{- $ns := include "vm.namespace" $ctx }}
+{{- $grafanaOperator := .Values.defaultDashboards.grafanaOperator }}
+{{- $localCfg := (.Values.defaultDashboards.local | default dict) }}
+{{- if ne $localCfg.enabled false }}
+{{- range $path, $_ := .Files.Glob "files/grafana/dashboards/**/*.json" }}
+{{- $fileName := base $path | trimSuffix ".json" }}
+{{- $dashName := $fileName | lower | replace "_" "-" | replace " " "-" }}
+{{- $folder := base (dir $path) }}
+{{- if eq $folder "dashboards" }}
+  {{- $folder = "General" }}
+{{- end }}
+{{- $perDash := index ($.Values.defaultDashboards.dashboards | default dict) $dashName | default dict }}
+{{- $enabledRaw := index $perDash "enabled" }}
+{{- if kindIs "string" $enabledRaw }}
+  {{- $enabledRaw = eq (tpl $enabledRaw $) "true" }}
+{{- end }}
+{{- if ne $enabledRaw false }}
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: {{ printf "%s-%s" $fullname $dashName | trunc 63 | trimSuffix "-" }}
+  namespace: {{ $ns }}
+  labels: {{ include "vm.labels" $ctx | nindent 4 }}
+  {{- with $.Values.defaultDashboards.labels }}
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $.Values.defaultDashboards.annotations }}
+  annotations:
+    {{- range $key, $val := . }}
+    {{ $key }}: {{ $val | quote }}
+    {{- end }}
+  {{- end }}
+spec:
+  {{- $spec := deepCopy $grafanaOperator.spec }}
+  {{- $_ := set $spec "folder" ($perDash.folder | default $folder) }}
+  {{- $_ := set $spec "json" ($.Files.Get $path) }}
+  {{- toYaml $spec | nindent 2 }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

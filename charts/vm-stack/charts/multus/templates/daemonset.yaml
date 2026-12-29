@@ -1,0 +1,24 @@
+{{- $registry := ((.Values.global | default dict).registry | default dict).address | default "" | trimSuffix "/" -}}
+{{- $image := .Values.image -}}
+{{- if $registry }}{{ $image = printf "%s/%s" $registry (base $image) }}{{ end -}}
+{{- $manifest := .Files.Get "files/daemonset.yaml" -}}
+{{- $docs := regexSplit "(?m)^---[ \\t]*\\r?$" $manifest -1 -}}
+{{- $ds := last $docs | fromYaml -}}
+{{- if or (ne $ds.kind "DaemonSet") (ne $ds.metadata.name "kube-multus-ds") -}}
+  {{- fail "Expected kube-multus-ds at the end of files/daemonset.yaml" -}}
+{{- end -}}
+{{- $pod := $ds.spec.template.spec -}}
+{{- $daemon := first $pod.containers -}}
+{{- $installer := first $pod.initContainers -}}
+{{- if or (ne $daemon.name "kube-multus") (ne $installer.name "install-multus-binary") -}}
+  {{- fail "Review Multus daemon and installer names in files/daemonset.yaml" -}}
+{{- end -}}
+{{- range $container := list $daemon $installer -}}
+  {{- $_ := set $container "image" $image -}}
+  {{- with $.Values.imagePullPolicy }}{{ $_ := set $container "imagePullPolicy" . }}{{ end -}}
+{{- end -}}
+{{- with .Values.resources }}{{ $_ := set $daemon "resources" . }}{{ end -}}
+{{- with .Values.initResources }}{{ $_ := set $installer "resources" . }}{{ end -}}
+{{ join "---" (initial $docs) | trim }}
+---
+{{ $ds | toYaml }}

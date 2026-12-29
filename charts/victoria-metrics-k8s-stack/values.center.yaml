@@ -1,0 +1,60 @@
+# 中心集群覆盖配置（基于 values.yaml）
+# 指标留在本地 VMCluster，vmagent 打 cluster 标签便于多集群查询
+
+vmagent:
+  spec:
+    externalLabels:
+      cluster: k8s-center
+
+prometheus-k8s-events-exporter:
+  name-pod-tag: k8s-center
+
+metricsServer:
+  enabled: false
+
+# VictoriaLogs：chart 默认已开 vlsingle + vlagent
+vlagent:
+  spec:
+    k8sCollector:
+      # 只采名称含 event-exporter 的 Pod（排除其余）
+      excludeFilter: 'kubernetes.pod_name:!~"event-exporter"'
+    extraArgs:
+      kubernetesCollector.extraFields: '{"cluster":"k8s-center"}'
+
+prometheus-webhook-dingtalk:
+  enabled: false
+  url: https://oapi.dingtalk.com/robot/send?access_token=fd5dde19a3cccc9b5bf8b9d743ebf4f5faa07f913f531310c98864912a2b7aa8
+  secret: SEC511c876c6fcdeb05e420ee651baf573750670566a0e7bbcedc9a787a8e56bc07
+
+alertmanager:
+  # 配置 email receiver 后自动创建 Secret smtp-auth，此处填 SMTP 密码
+  smtpAuth:
+    password: "xnet@1401"   # 例如: xnet@1401
+  config:
+    route:
+      receiver: blackhole
+      # group_by: ['alertname', 'cluster', 'namespace']
+      # group_wait: 30s
+      # group_interval: 5m
+      # repeat_interval: 4h
+      # routes:
+      #   - receiver: dingtalk
+      #     continue: true
+      #   - receiver: email
+    receivers:
+      - name: blackhole
+      - name: dingtalk
+        webhook_configs:
+          - url: http://{{ .Release.Name }}-prometheus-webhook-dingtalk:8060/dingtalk/webhook1/send
+            send_resolved: true
+      # - name: email
+      #   email_configs:
+      #     - to: zhangkun@zgc-xnet.com,songkaixiong@zgc-xnet.com
+      #       from: cloudtest1@zgc-xnet.com
+      #       smarthost: smtphz.qiye.163.com:465
+      #       auth_username: cloudtest1@zgc-xnet.com
+      #       auth_password:
+      #         name: smtp-auth
+      #         key: password
+      #       require_tls: true
+      #       send_resolved: true

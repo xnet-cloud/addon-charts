@@ -1,0 +1,13 @@
+# 复用 network-setup 的外网和 vm-fip-test/setup 的 VPC、vfip-lan-private 和 vfip-lan-net。
+# 网关节点须有 ovn.kubernetes.io/external-gw=true，VPC 的外部端口使用 .157。
+# .156 与其他示例共用，请先确认已释放，或换成外网池内另一个已预留的空闲地址。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: vfip-single-vm-eip
+  labels:
+    lab: vm-fip-test
+spec:
+  externalSubnet: vfip-lan
+  type: nat
+  v4Ip: 192.168.21.156

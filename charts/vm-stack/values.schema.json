@@ -1,0 +1,265 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "kubevirt": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "createNamespace": {
+          "type": "boolean"
+        },
+        "spec": {
+          "type": "object"
+        },
+        "parentCleanup": {
+          "const": true
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "virt-operator": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-api": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-controller": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-handler": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-launcher": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-template-apiserver": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-template-controller": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-exportproxy": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-exportserver": {
+              "$ref": "#/definitions/image"
+            },
+            "virt-synchronization-controller": {
+              "$ref": "#/definitions/image"
+            },
+            "pr-helper": {
+              "$ref": "#/definitions/image"
+            },
+            "sidecar-shim": {
+              "$ref": "#/definitions/image"
+            },
+            "libguestfs-tools": {
+              "$ref": "#/definitions/image"
+            }
+          }
+        },
+        "operator": {
+          "$ref": "#/definitions/operator"
+        }
+      }
+    },
+    "cdi": {
+      "type": "object",
+      "properties": {
+        "clone": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "globalEnabled": { "type": "boolean" }
+          }
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createNamespace": {
+          "type": "boolean"
+        },
+        "spec": {
+          "type": "object"
+        },
+        "parentCleanup": {
+          "const": true
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cdi-operator": {
+              "$ref": "#/definitions/image"
+            },
+            "cdi-apiserver": {
+              "$ref": "#/definitions/image"
+            },
+            "cdi-controller": {
+              "$ref": "#/definitions/image"
+            },
+            "cdi-importer": {
+              "$ref": "#/definitions/image"
+            },
+            "cdi-cloner": {
+              "$ref": "#/definitions/image"
+            },
+            "cdi-uploadproxy": {
+              "$ref": "#/definitions/image"
+            },
+            "cdi-uploadserver": {
+              "$ref": "#/definitions/image"
+            }
+          }
+        },
+        "operator": {
+          "$ref": "#/definitions/operator"
+        }
+      }
+    },
+    "multus": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resources": {
+          "type": "object"
+        },
+        "initResources": {
+          "type": "object"
+        },
+        "imagePullPolicy": {
+          "$ref": "#/definitions/pullPolicy"
+        }
+      }
+    },
+    "kube-ovn": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "vmCluster": {
+      "type": "object",
+      "required": ["bootstrap"],
+      "properties": {
+        "bootstrap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "namespace", "name"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "namespace": { "type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" },
+            "name": { "type": "string", "maxLength": 253, "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$" }
+          }
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image",
+        "imagePullPolicy",
+        "activeDeadlineSeconds",
+        "waitSeconds",
+        "deleteCRDs"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imagePullPolicy": {
+          "enum": [
+            "Always",
+            "IfNotPresent",
+            "Never"
+          ]
+        },
+        "removeWorkloads": { "type": "boolean" },
+        "labNamespace": {
+          "type": "string",
+          "maxLength": 63,
+          "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$",
+          "not": {"enum": ["default", "kube-system", "kube-public", "kube-node-lease", "kubevirt", "cdi"]}
+        },
+        "activeDeadlineSeconds": {
+          "type": "integer",
+          "minimum": 60
+        },
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "deleteCRDs": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "boolean"
+        }
+      }
+    },
+    "global": {
+      "type": "object",
+      "properties": {
+        "registry": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9.-]+(:[0-9]+)?(/[a-z0-9_.-]+)*$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "image": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\s]+$"
+    },
+    "pullPolicy": {
+      "enum": [
+        "Always",
+        "IfNotPresent",
+        "Never"
+      ]
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "replicas": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "imagePullPolicy": {
+          "$ref": "#/definitions/pullPolicy"
+        },
+        "nodeSelector": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "resources": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

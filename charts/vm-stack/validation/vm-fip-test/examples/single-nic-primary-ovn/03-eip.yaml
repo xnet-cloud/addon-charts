@@ -1,0 +1,12 @@
+# 仅用于 Kube-OVN 主 CNI。先完成同目录 02-vpc.yaml。
+# .156 与其他示例共用，请先确认已释放，或换成外网池内另一个已预留的空闲地址。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: vfip-primary-vm-eip
+  labels:
+    lab: vm-fip-test
+spec:
+  externalSubnet: vfip-lan
+  type: nat
+  v4Ip: 192.168.21.156

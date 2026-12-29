@@ -1,0 +1,9 @@
+# 外网子网有空闲地址时新建。复用已有空闲 NAT EIP 时跳过本文件。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: admin-lab-master
+spec:
+  type: nat
+  externalSubnet: vfip-lan
+  # v4Ip: 192.168.21.156  # 仅当地址空闲时指定，省略则自动申请

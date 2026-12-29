@@ -1,0 +1,9 @@
+# 假定交换机把 192.168.20.0/22 的报文无标签交付给 eno1。
+# 若交换机使用带标签的 trunk，必须按实际 VLAN ID 调整，不能从 IP 推断。
+apiVersion: kubeovn.io/v1
+kind: Vlan
+metadata:
+  name: vfip-lan-vlan
+spec:
+  provider: vfip-lan
+  id: 0

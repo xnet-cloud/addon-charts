@@ -1,0 +1,15 @@
+apiVersion: v1
+appVersion: 1.4.0
+description: DingTalk integration for Prometheus Alertmanager
+home: https://github.com/timonwong/prometheus-webhook-dingtalk
+keywords:
+- alertmanager
+- dingtalk
+- prometheus
+maintainers:
+- email: me@lex.io
+  name: lex
+name: prometheus-webhook-dingtalk
+sources:
+- https://github.com/timonwong/prometheus-webhook-dingtalk
+version: 0.0.3

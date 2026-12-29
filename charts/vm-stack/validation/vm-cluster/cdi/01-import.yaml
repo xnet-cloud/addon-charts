@@ -1,0 +1,27 @@
+# 每个镜像版本只导入一次。已存在同名黄金盘时先检查状态，勿覆盖。
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: ubuntu-k8s-2404-136
+  namespace: default
+  labels:
+    app.kubernetes.io/name: ubuntu-k8s
+    app.kubernetes.io/component: image
+    app.kubernetes.io/version: "24.04-1.36"
+spec:
+  contentType: kubevirt
+  source:
+    registry:
+      # docker.io/guojianyu/ubuntu-k8s:24.04-1.36 对应的不可变摘要
+      url: docker://docker.io/guojianyu/ubuntu-k8s@sha256:a76f0f8ff6f790bd7ad53d45194353cbe9830b3402476b1262345930275ff6fa
+      pullMethod: pod
+      # 私有仓库按需引用同一命名空间内已有的 CDI 凭据和 CA。
+      # secretRef: registry-credentials
+      # certConfigMap: registry-ca
+  storage:
+    storageClassName: nfs-storage
+    volumeMode: Filesystem
+    accessModes: [ReadWriteOnce]
+    resources:
+      requests:
+        storage: 75Gi

@@ -1,0 +1,21 @@
+{{- if .Values.cdi.enabled }}
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: CDI
+metadata:
+  name: cdi
+spec:
+  config:
+    featureGates:
+    - HonorWaitForFirstConsumer
+    {{- with .Values.cdi.imagePullSecrets }}
+    imagePullSecrets:
+{{ toYaml . | nindent 6 }}
+    {{- end }}
+  imagePullPolicy: {{ .Values.cdi.images.pullPolicy }}
+  infra:
+    nodeSelector:
+      kubernetes.io/os: linux
+  workload:
+    nodeSelector:
+      kubernetes.io/os: linux
+{{- end }}

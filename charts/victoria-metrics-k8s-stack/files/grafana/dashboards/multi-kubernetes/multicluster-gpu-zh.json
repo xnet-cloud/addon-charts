@@ -1,0 +1,238 @@
+{
+    "annotations": {
+      "list": [
+        {
+          "builtIn": 1,
+          "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "type": "dashboard"
+        }
+      ]
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "links": [],
+    "liveNow": false,
+    "panels": [
+      {
+        "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+        "fieldConfig": {
+          "defaults": {
+            "color": { "mode": "palette-classic" },
+            "decimals": 0,
+            "custom": {
+              "axisCenteredZero": false,
+              "axisColorMode": "text",
+              "axisPlacement": "auto",
+              "axisSoftMin": 0,
+              "barAlignment": 0,
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "gradientMode": "none",
+              "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+              "lineInterpolation": "linear",
+              "lineWidth": 2,
+              "pointSize": 5,
+              "scaleDistribution": { "type": "linear" },
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": { "group": "A", "mode": "none" },
+              "thresholdsStyle": { "mode": "off" }
+            },
+            "mappings": [],
+            "min": 0,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [{ "color": "green", "value": null }]
+            },
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+        "id": 1,
+        "options": {
+          "legend": { "calcs": ["lastNotNull", "max"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+          "tooltip": { "mode": "multi", "sort": "desc" }
+        },
+        "targets": [
+          {
+            "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+            "editorMode": "code",
+            "expr": "count by (cluster) (DCGM_FI_DEV_GPU_UTIL{cluster=~\"$cluster\"})",
+            "instant": false,
+            "legendFormat": "{{cluster}}",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "GPU数量统计",
+        "type": "timeseries"
+      },
+      {
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+        "id": 2,
+        "options": {
+          "mode": "html",
+          "content": "<script>\n(function(){\n  if (window.__mk8sPanelFillVramV2) return;\n  window.__mk8sPanelFillVramV2 = true;\n  var css = `\n    [data-viz-panel-key] [data-testid=\"data-testid panel content\"],\n    [class*=\"PanelChrome\"] [data-testid=\"data-testid panel content\"],\n    [data-testid=\"data-testid panel content\"] > div,\n    [data-testid=\"data-testid panel content\"] .markdown-html,\n    [data-testid=\"data-testid panel content\"] .markdown-html > div {\n      height: 100% !important;\n      max-height: 100% !important;\n      box-sizing: border-box !important;\n    }\n    [data-testid=\"data-testid panel content\"] .markdown-html {\n      display: flex !important;\n      flex-direction: column !important;\n      min-height: 0 !important;\n    }\n    [data-testid=\"data-testid panel content\"] .markdown-html > div {\n      display: flex !important;\n      flex-direction: column !important;\n      flex: 1 1 auto !important;\n      min-height: 0 !important;\n    }\n  `;\n  var style = document.createElement('style');\n  style.setAttribute('data-mk8s-panel-fill', '1');\n  style.textContent = css;\n  document.head.appendChild(style);\n})();\n</script>\n<div id=\"vram-card-mk8s1\" class=\"res-card\" data-cluster=\"$cluster\">\n  <div class=\"r1\">\n    <div class=\"t-title\"><span class=\"accent-dot\"></span>Nvidia GPU 显存</div>\n    <div class=\"t-pct\"><span class=\"v-pct num\">--</span>%</div>\n  </div>\n  <div class=\"main\">\n    <div class=\"left\">\n      <div class=\"t-rate\">使用率</div>\n      <div class=\"bar-wrap tip-anchor\" data-tip=\"usage\">\n        <div class=\"bar\" style=\"width:0%\"></div>\n      </div>\n    </div>\n    <div class=\"right-cols\">\n      <div class=\"col\">\n        <div class=\"col-label\">已用</div>\n        <div class=\"col-value\"><span class=\"v-used num\">--</span>&nbsp;GiB</div>\n      </div>\n      <div class=\"col\">\n        <div class=\"col-label\">总量</div>\n        <div class=\"col-value\"><span class=\"v-total num\">--</span>&nbsp;GiB</div>\n      </div>\n    </div>\n  </div>\n  <div class=\"node-tip\" hidden>\n    <div class=\"tip-title\"><span class=\"tip-title-text\">显存详情</span></div>\n    <div class=\"tip-list\"></div>\n  </div>\n</div>\n<style>\n#vram-card-mk8s1.res-card{\n  position:relative;\n  font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;\n  background:#fff; border:none; border-radius:8px; padding:10px 14px;\n  height:100%; box-sizing:border-box; color:#1F2937;\n  display:flex; flex-direction:column; justify-content:flex-start; gap:4px;\n  box-shadow:none;\n  transition:transform .28s cubic-bezier(.22,.61,.36,1), box-shadow .28s ease;\n  overflow:visible !important;\n}\n#vram-card-mk8s1.res-card:hover{box-shadow:0 8px 20px rgba(15,23,42,.10);}\n#vram-card-mk8s1 .r1{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:0;}\n#vram-card-mk8s1 .t-title{font-size:14px;font-weight:500;color:rgb(36,41,46);line-height:1.5;letter-spacing:0.01em;display:flex;align-items:center;gap:8px;}\n#vram-card-mk8s1 .accent-dot{\n  width:8px;height:8px;border-radius:50%;background:#8B5CF6;\n  box-shadow:0 0 0 3px #8B5CF622, 0 0 8px #8B5CF655;\n  animation:vramBreath 2.2s ease-in-out infinite;\n}\n@keyframes vramBreath{\n  0%,100%{transform:scale(1); box-shadow:0 0 0 3px #8B5CF618, 0 0 6px #8B5CF640; opacity:0.85;}\n  50%{transform:scale(1.18); box-shadow:0 0 0 7px #8B5CF628, 0 0 14px #8B5CF670; opacity:1;}\n}\n#vram-card-mk8s1 .t-pct{font-size:22px;font-weight:700;color:#111827;line-height:1.1;}\n#vram-card-mk8s1 .main{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;width:100%;min-height:0;position:relative;}\n#vram-card-mk8s1 .left{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:visible;padding:0;position:relative;z-index:2;}\n#vram-card-mk8s1 .t-rate{font-size:12px;color:#1F2937;line-height:1.2;font-weight:700;min-height:14px;height:auto;}\n#vram-card-mk8s1 .bar-wrap{\n  height:10px;background:#EEF2F7;border-radius:999px;overflow:visible;width:100%;\n  cursor:pointer; position:relative; z-index:2;\n  transform-origin:center center;\n  transition:transform .28s cubic-bezier(.22,.61,.36,1), box-shadow .28s ease;\n  margin-top:2px;\n}\n#vram-card-mk8s1 .bar-wrap:hover{\n  transform:scaleY(1.55);\n  box-shadow:0 0 0 2px #8B5CF633;\n}\n#vram-card-mk8s1 .bar{\n  height:100%;border-radius:999px;width:0%; overflow:hidden;\n  background:linear-gradient(90deg,#8B5CF6,#06B6D4);\n  transition:width .35s ease, background .35s ease;\n}\n#vram-card-mk8s1.lvl-ok .bar{background:linear-gradient(90deg,#14B8A6,#22C55E);}\n#vram-card-mk8s1.lvl-warn .bar{background:linear-gradient(90deg,#FBBF24,#F59E0B);}\n#vram-card-mk8s1.lvl-crit .bar{background:linear-gradient(90deg,#FB7185,#EF4444);}\n#vram-card-mk8s1 .right-cols{\n  display:flex;align-items:flex-start;gap:18px;flex:0 0 auto;\n  align-self:flex-end; position:relative; z-index:3;\n  transform:none !important; pointer-events:none;\n}\n#vram-card-mk8s1 .col{display:flex;flex-direction:column;align-items:flex-end;min-width:58px;gap:6px;}\n#vram-card-mk8s1 .col-label{font-size:12px;color:#1F2937;line-height:1.2;height:14px;font-weight:700;}\n#vram-card-mk8s1 .col-value{font-size:12px;color:#1F2937;line-height:1.2;white-space:nowrap;height:14px;font-weight:700;}\n#vram-card-mk8s1 .num{transition:opacity .3s ease, transform .3s ease; display:inline-block;}\n#vram-card-mk8s1 .num.is-updating{opacity:.35; transform:translateY(2px);}\n\n#vram-card-mk8s1 .node-tip{\n  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);\n  min-width:280px; max-width:min(360px, 96%); width:max-content;\n  z-index:2147483646;\n  background:linear-gradient(180deg, #FFFFFF, #F8FAFC);\n  color:#111827; border:1px solid rgba(15,23,42,.10);\n  border-radius:14px; padding:16px 18px;\n  box-shadow:0 12px 28px rgba(15,23,42,.12), 0 2px 8px rgba(15,23,42,.06);\n  pointer-events:none;\n}\n#vram-card-mk8s1 .node-tip[hidden]{display:none !important;}\n#vram-card-mk8s1 .node-tip.is-pinned{\n  outline:1px solid rgba(139,92,246,.55);\n}\n#vram-card-mk8s1 .tip-title{font-weight:800;\n  font-size:15px; color:#111827; margin-bottom:12px;\n  border-bottom:1px solid rgba(15,23,42,.08); padding-bottom:10px;\n}\n#vram-card-mk8s1 .tip-list{display:flex; flex-direction:column; gap:10px;}\n#vram-card-mk8s1 .tip-item{font-weight:800;\n  display:flex; align-items:center; justify-content:space-between; gap:14px;\n  font-size:15px; line-height:1.45;\n}\n#vram-card-mk8s1 .tip-left{display:flex; align-items:center; gap:10px; min-width:0;}\n#vram-card-mk8s1 .tip-dot{\n  width:10px; height:10px; border-radius:50%; flex:0 0 auto;\n  box-shadow:0 0 0 3px rgba(15,23,42,.06);\n}\n#vram-card-mk8s1 .tip-name{font-weight:800;color:#111827; white-space:nowrap; font-size:15px;}\n#vram-card-mk8s1 .tip-val{font-weight:800; color:#1F2937; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:15px; white-space:nowrap;\n}\n#vram-card-mk8s1 .tip-empty{font-weight:800;font-size:14px; color:#1F2937; line-height:1.5;}\n\n</style>\n<script>\n(function(){\n  var root = document.getElementById('vram-card-mk8s1');\n  if (!root) return;\n  if (root.__mkBound) { try { root.__mkBound(); } catch(e) {} }\n  var disposed = false;\n  var tip = root.querySelector('.node-tip');\n  var tipList = root.querySelector('.tip-list');\n  var tipTitleText = root.querySelector('.tip-title-text');\n  var anchor = root.querySelector('.tip-anchor');\n  var latest = { pct:'--', used:'--', total:'--', level:'正常' };\n  var COLORS = { pct:'#A78BFA', used:'#60A5FA', total:'#C4B5FD', level:'#FBBF24' };\n  function escapeRe(s){return String(s).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');}\n  function readClusterSelection(){\n    var vals=[];\n    try{\n      var params=new URLSearchParams(window.location.search);\n      vals=params.getAll('var-cluster');\n      if(!vals.length&&window.location.hash){\n        var hi=window.location.hash.indexOf('?');\n        if(hi>=0){params=new URLSearchParams(window.location.hash.slice(hi+1));vals=params.getAll('var-cluster');}\n      }\n    }catch(e){}\n    var expanded=[];\n    vals.forEach(function(v){\n      if(typeof v==='string' && v.indexOf('|')>=0){\n        v.split('|').forEach(function(x){expanded.push(x);});\n      } else { expanded.push(v); }\n    });\n    vals=expanded;\n    if(!vals.length){\n      var attr=(root.getAttribute('data-cluster')||'').trim();\n      if(!attr||attr==='$cluster'||attr==='$__all'||attr==='All'||attr==='.*')return{all:true,regex:'.*',values:[]};\n      if(attr.charAt(0)==='{'&&attr.charAt(attr.length-1)==='}')vals=attr.slice(1,-1).split(',').map(function(x){return x.trim();}).filter(Boolean);\n      else if(attr.indexOf('|')>=0)vals=attr.split('|').map(function(x){return x.trim();}).filter(Boolean);\n      else vals=[attr];\n    }\n    vals=vals.map(function(v){try{return decodeURIComponent(v);}catch(e){return v;}}).filter(function(v){return v&&v!=='$__all'&&v!=='All';});\n    if(!vals.length)return{all:true,regex:'.*',values:[]};\n    return{all:false,regex:vals.map(escapeRe).join('|'),values:vals};\n  }\n  function clusterSel(){return 'cluster=~\"'+readClusterSelection().regex+'\"';}\n  function watchClusterVar(onChange){\n    var last='';\n    function tick(){\n      var cur='';\n      try{cur=JSON.stringify(readClusterSelection());}catch(e){cur=String(Date.now());}\n      if(cur!==last){last=cur;onChange();}\n    }\n    tick();\n    var t=setInterval(tick,700);\n    function onPop(){tick();}\n    window.addEventListener('popstate',onPop);\n    window.addEventListener('hashchange',onPop);\n    if(typeof root.__mkClusterWatchUnbind==='function'){try{root.__mkClusterWatchUnbind();}catch(e){}}\n    root.__mkClusterWatchUnbind=function(){\n      clearInterval(t);\n      window.removeEventListener('popstate',onPop);\n      window.removeEventListener('hashchange',onPop);\n    };\n    try{\n      if(!window.__mkClusterHistPatched){\n        window.__mkClusterHistPatched=true;\n        var _ps=history.pushState,_rs=history.replaceState;\n        history.pushState=function(){var r=_ps.apply(this,arguments);try{window.dispatchEvent(new Event('mk8s-cluster-url'));}catch(e){}return r;};\n        history.replaceState=function(){var r=_rs.apply(this,arguments);try{window.dispatchEvent(new Event('mk8s-cluster-url'));}catch(e){}return r;};\n      }\n      window.addEventListener('mk8s-cluster-url',onPop);\n      var _u=root.__mkClusterWatchUnbind;\n      root.__mkClusterWatchUnbind=function(){ _u(); window.removeEventListener('mk8s-cluster-url',onPop); };\n    }catch(e){}\n  }\n\n  function q(expr){\n    var url = '/api/datasources/proxy/uid/VictoriaMetrics/api/v1/query?query=' + encodeURIComponent(expr);\n    return fetch(url).then(function(r){return r.json();}).then(function(j){\n      var res = (j.data && j.data.result) || [];\n      if (!res.length) return null;\n      var sum = 0, n = 0;\n      res.forEach(function(x){ var v = parseFloat(x.value[1]); if (!isNaN(v)) { sum += v; n++; } });\n      return n ? sum : null;\n    }).catch(function(){ return null; });\n  }\n  function fmtPct(n){ if (n == null || isNaN(n)) return '--'; return Number(n).toFixed(0); }\n\n  function fmtVal(n){\n    if (n == null || isNaN(n)) return '--';\n    var g = n / 1024;\n    if (g >= 100) return g.toFixed(0);\n    return g.toFixed(1);\n  }\n\n  function setText(sel, text){\n    var el = root.querySelector(sel);\n    if (!el) return;\n    if (el.textContent === String(text)) return;\n    el.classList.add('is-updating');\n    setTimeout(function(){\n      if (disposed) return;\n      el.textContent = text;\n      el.classList.remove('is-updating');\n    }, 150);\n  }\n  function setLevel(pct){\n    root.classList.remove('lvl-ok','lvl-warn','lvl-crit');\n    if (pct == null || isNaN(pct)) { root.classList.add('lvl-ok'); latest.level='正常'; return; }\n    if (pct >= 85) { root.classList.add('lvl-crit'); latest.level='严重'; }\n    else if (pct >= 70) { root.classList.add('lvl-warn'); latest.level='偏高'; }\n    else { root.classList.add('lvl-ok'); latest.level='正常'; }\n  }\n  function renderTip(kind){\n    tipTitleText.textContent = '显存详情';\n    tipList.innerHTML = '';\n    [\n      { name:'使用率', val: latest.pct + '%', color: COLORS.pct },\n      { name:'已用', val: latest.used + ' GiB', color: COLORS.used },\n      { name:'总量', val: latest.total + ' GiB', color: COLORS.total },\n      { name:'状态', val: latest.level, color: COLORS.level }\n    ].forEach(function(r){\n      var row = document.createElement('div');\n      row.className = 'tip-item';\n      var left = document.createElement('div');\n      left.className = 'tip-left';\n      var dot = document.createElement('span');\n      dot.className = 'tip-dot';\n      dot.style.background = r.color;\n      var name = document.createElement('span');\n      name.className = 'tip-name';\n      name.textContent = r.name;\n      var val = document.createElement('span');\n      val.className = 'tip-val';\n      val.textContent = r.val;\n      left.appendChild(dot); left.appendChild(name);\n      row.appendChild(left); row.appendChild(val);\n      tipList.appendChild(row);\n    });\n  }\n\n  var tipPinned = false;\n  var tipKind = null;\n  var hideTimer = null;\n  function clearHideTimer(){ if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; } }\n\n  function mountTip(){\n    if (!tip) return;\n    tip.classList.add('node-tip');\n    tip.classList.add('mk8s-body-tip');\n    tip.style.background = '#FFFFFF';\n    tip.style.color = '#111827';\n    tip.style.border = '1px solid rgba(15,23,42,.12)';\n    tip.style.borderRadius = '14px';\n    tip.style.padding = '14px 16px';\n    tip.style.boxShadow = '0 12px 28px rgba(15,23,42,.16)';\n    tip.style.boxSizing = 'border-box';\n    tip.style.zIndex = '2147483646';\n    if (tip.parentNode !== document.body) { document.body.appendChild(tip); }\n  }\n  function placeTip(anchorEl){\n      if (!tip) return;\n      mountTip();\n      tip.hidden = false;\n      tip.style.position = 'fixed';\n      tip.style.zIndex = '2147483646';\n      tip.style.right = 'auto';\n      tip.style.bottom = 'auto';\n      tip.style.transform = 'none';\n      tip.style.left = '0px';\n      tip.style.top = '0px';\n      tip.style.visibility = 'hidden';\n      tip.style.display = 'block';\n      tip.style.pointerEvents = 'auto';\n      if (!tip.__mkBoundHover) {\n        tip.__mkBoundHover = true;\n        tip.addEventListener('mouseenter', function(){ clearHideTimer(); });\n        tip.addEventListener('mouseleave', function(){ onAnchorLeave(); });\n      }\n      var tw = Math.max(tip.offsetWidth || 0, 280);\n      var th = Math.max(tip.offsetHeight || 0, 120);\n      var card = root.getBoundingClientRect();\n      var gap = 12;\n      var vw = window.innerWidth;\n      var vh = window.innerHeight;\n      var spaceRight = vw - card.right - gap;\n      var spaceLeft = card.left - gap;\n      var spaceBelow = vh - card.bottom - gap;\n      var spaceAbove = card.top - gap;\n      var left, top;\n      if (spaceRight >= tw) { left = card.right + gap; top = card.top + (card.height - th) / 2; }\n      else if (spaceLeft >= tw) { left = card.left - tw - gap; top = card.top + (card.height - th) / 2; }\n      else if (spaceBelow >= spaceAbove) { left = card.left + (card.width - tw) / 2; top = card.bottom + gap; }\n      else { left = card.left + (card.width - tw) / 2; top = card.top - th - gap; }\n      left = Math.max(8, Math.min(left, vw - tw - 8));\n      top = Math.max(8, Math.min(top, vh - th - 8));\n      tip.style.left = left + 'px';\n      tip.style.top = top + 'px';\n      tip.style.visibility = 'visible';\n    }\n  function hideTip(force){\n    if (tipPinned && !force) return;\n    clearHideTimer();\n    tip.hidden = true;\n    tip.style.display = 'none';\n    tip.classList.remove('is-pinned');\n    tipPinned = false;\n    tipKind = null;\n  }\n  function showTip(kind, forcePin){\n    clearHideTimer();\n    tipKind = kind;\n    renderTip(kind);\n    if (forcePin) { tipPinned = true; tip.classList.add('is-pinned'); }\n    else if (!tipPinned) { tip.classList.remove('is-pinned'); }\n    placeTip(anchor || root);\n  }\n  function onAnchorEnter(kind){ clearHideTimer(); if (tipPinned) return; showTip(kind, false); }\n  function onAnchorLeave(){ if (tipPinned) return; clearHideTimer(); hideTimer = setTimeout(function(){ hideTip(true); }, 120); }\n  function onAnchorClick(e, kind){\n    e.preventDefault();\n    e.stopPropagation();\n    clearHideTimer();\n    if (tipPinned && tipKind === kind) { hideTip(true); return; }\n    showTip(kind, true);\n  }\n  document.addEventListener('click', function(e){\n    if (!tipPinned) return;\n    if (root.contains(e.target) && e.target.closest('.tip-anchor')) return;\n    hideTip(true);\n  }, true);\n\n  function onEnter(){ onAnchorEnter('usage'); }\n  function onLeave(){ onAnchorLeave(); }\n  function onClick(e){ onAnchorClick(e, 'usage'); }\n  anchor.addEventListener('mouseenter', onEnter);\n  anchor.addEventListener('mouseleave', onLeave);\n  anchor.addEventListener('click', onClick);\n\n  function refresh(){\n    if (disposed) return;\n    var sel = clusterSel();\n    Promise.all([\n      q('100 * sum(DCGM_FI_DEV_FB_USED{__SEL__}) / clamp_min(sum(DCGM_FI_DEV_FB_USED{__SEL__}) + sum(DCGM_FI_DEV_FB_FREE{__SEL__}), 1)'.replace(/__SEL__/g, sel)),\n      q('sum(DCGM_FI_DEV_FB_USED{__SEL__})'.replace(/__SEL__/g, sel)),\n      q('sum(DCGM_FI_DEV_FB_USED{__SEL__}) + sum(DCGM_FI_DEV_FB_FREE{__SEL__})'.replace(/__SEL__/g, sel))\n    ]).then(function(vals){\n      if (disposed) return;\n      var pct = vals[0], used = vals[1], total = vals[2];\n      if (pct == null && used != null && total) pct = used / total * 100;\n      if (used == null && pct != null && total) used = pct / 100 * total;\n      latest.pct = fmtPct(pct);\n      latest.used = fmtVal(used);\n      latest.total = fmtVal(total);\n      setText('.v-pct', latest.pct);\n      setText('.v-used', latest.used);\n      setText('.v-total', latest.total);\n      root.querySelector('.bar').style.width = Math.max(0, Math.min(100, pct || 0)) + '%';\n      setLevel(pct);\n      if (!tip.hidden) renderTip('usage');\n    });\n  }\n  refresh();\n  var timer = setInterval(refresh, 10000);\n  var obs = new MutationObserver(function(){ refresh(); });\n  obs.observe(root, { attributes:true, attributeFilter:['data-cluster'] });\n  watchClusterVar(refresh);\n  root.__mkBound = function(){\n    if (tip && tip.parentNode === document.body) { tip.remove(); }\n    disposed = true;\n    clearInterval(timer);\n    obs.disconnect();\n    if (typeof root.__mkClusterWatchUnbind === 'function') { try { root.__mkClusterWatchUnbind(); } catch (e) {} }\n    anchor.removeEventListener('mouseenter', onEnter);\n    anchor.removeEventListener('mouseleave', onLeave);\n    anchor.removeEventListener('click', onClick);\n  };\n})();\n\n(function(){\n  var root = document.getElementById('vram-card-mk8s1');\n  if (!root || root.__fitResCardV2) return;\n  root.__fitResCardV2 = true;\n  function fit() {\n    var h = root.clientHeight || 0;\n    var w = root.clientWidth || 0;\n    if (h < 40 || w < 40) return;\n    var scale = Math.max(0.85, Math.min(1.55, Math.min(h / 110, w / 260)));\n    var pct = root.querySelector('.v-pct');\n    var title = root.querySelector('.t-title');\n    var rate = root.querySelector('.t-rate');\n    var leftCol = root.querySelector('.left');\n    var cols = root.querySelectorAll('.col-label, .col-value');\n    if (pct) pct.style.fontSize = Math.round(26 * scale) + 'px';\n    if (title) title.style.fontSize = Math.round(14 * scale) + 'px';\n    if (rate) {\n      var rfs = Math.round(12 * scale);\n      rate.style.fontSize = rfs + 'px';\n      rate.style.height = Math.round(rfs * 1.2) + 'px';\n      rate.style.minHeight = Math.round(rfs * 1.2) + 'px';\n    }\n    if (leftCol) {\n      leftCol.style.gap = Math.max(6, Math.round(6 * scale)) + 'px';\n    }\n    cols.forEach(function(el){ el.style.fontSize = Math.round(11 * scale) + 'px'; });\n    var barH = Math.max(6, Math.round(8 * scale));\n    var bar = root.querySelector('.bar');\n    var barWrap = root.querySelector('.bar-wrap');\n    if (bar) bar.style.height = barH + 'px';\n    if (barWrap) barWrap.style.height = barH + 'px';\n  }\n  fit();\n  if (typeof ResizeObserver !== 'undefined') { new ResizeObserver(function(){ fit(); }).observe(root); }\n  else { window.addEventListener('resize', fit); }\n  setTimeout(fit, 50);\n  setTimeout(fit, 300);\n})();\n</script>"
+        },
+        "title": "",
+        "type": "text"
+      },
+      {
+        "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+        "fieldConfig": {
+          "defaults": {
+            "color": { "mode": "palette-classic" },
+            "decimals": 1,
+            "custom": {
+              "axisCenteredZero": false,
+              "axisColorMode": "text",
+              "axisPlacement": "auto",
+              "axisSoftMin": 0,
+              "barAlignment": 0,
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "gradientMode": "none",
+              "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+              "lineInterpolation": "linear",
+              "lineWidth": 2,
+              "pointSize": 5,
+              "scaleDistribution": { "type": "linear" },
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": { "group": "A", "mode": "none" },
+              "thresholdsStyle": { "mode": "off" }
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [{ "color": "green", "value": null }]
+            },
+            "unit": "percent"
+          },
+          "overrides": []
+        },
+        "gridPos": { "h": 9, "w": 12, "x": 0, "y": 8 },
+        "id": 3,
+        "options": {
+          "legend": { "calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+          "tooltip": { "mode": "multi", "sort": "desc" }
+        },
+        "targets": [
+          {
+            "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+            "editorMode": "code",
+            "expr": "avg by (cluster) (DCGM_FI_DEV_GPU_UTIL{cluster=~\"$cluster\"})",
+            "instant": false,
+            "legendFormat": "{{cluster}}",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "GPU使用率",
+        "type": "timeseries"
+      },
+      {
+        "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+        "fieldConfig": {
+          "defaults": {
+            "color": { "mode": "palette-classic" },
+            "decimals": 1,
+            "custom": {
+              "axisCenteredZero": false,
+              "axisColorMode": "text",
+              "axisPlacement": "auto",
+              "axisSoftMin": 0,
+              "barAlignment": 0,
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "gradientMode": "none",
+              "hideFrom": { "legend": false, "tooltip": false, "viz": false },
+              "lineInterpolation": "linear",
+              "lineWidth": 2,
+              "pointSize": 5,
+              "scaleDistribution": { "type": "linear" },
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": { "group": "A", "mode": "none" },
+              "thresholdsStyle": { "mode": "off" }
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [{ "color": "green", "value": null }]
+            },
+            "unit": "percent"
+          },
+          "overrides": []
+        },
+        "gridPos": { "h": 9, "w": 12, "x": 12, "y": 8 },
+        "id": 4,
+        "options": {
+          "legend": { "calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+          "tooltip": { "mode": "multi", "sort": "desc" }
+        },
+        "targets": [
+          {
+            "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+            "editorMode": "code",
+            "expr": "100 * sum by (cluster) (DCGM_FI_DEV_FB_USED{cluster=~\"$cluster\"}) / clamp_min(sum by (cluster) (DCGM_FI_DEV_FB_USED{cluster=~\"$cluster\"}) + sum by (cluster) (DCGM_FI_DEV_FB_FREE{cluster=~\"$cluster\"}), 1)",
+            "instant": false,
+            "legendFormat": "{{cluster}}",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "GPU显存使用率",
+        "type": "timeseries"
+      }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 39,
+    "tags": ["GPU", "NVIDIA", "DCGM", "VictoriaMetrics"],
+    "templating": {
+      "list": [
+        {
+          "current": { "selected": false, "text": "VictoriaMetrics", "value": "VictoriaMetrics" },
+          "hide": 0,
+          "includeAll": false,
+          "multi": false,
+          "name": "datasource",
+          "options": [],
+          "query": "prometheus",
+          "refresh": 1,
+          "regex": "",
+          "skipUrlSync": false,
+          "type": "datasource"
+        },
+        {
+          "current": { "selected": true, "text": ["All"], "value": ["$__all"] },
+          "datasource": { "type": "prometheus", "uid": "VictoriaMetrics" },
+          "definition": "label_values(DCGM_FI_DEV_GPU_UTIL, cluster)",
+          "hide": 0,
+          "includeAll": true,
+          "multi": true,
+          "name": "cluster",
+          "options": [],
+          "query": { "query": "label_values(DCGM_FI_DEV_GPU_UTIL, cluster)", "refId": "StandardVariableQuery" },
+          "refresh": 2,
+          "regex": "",
+          "skipUrlSync": false,
+          "sort": 1,
+          "type": "query"
+        }
+      ]
+    },
+    "time": { "from": "now-6h", "to": "now" },
+    "timepicker": {},
+    "timezone": "browser",
+    "title": "Nvidia GPU Monitoring Overview (ZH)",
+    "uid": "multi-k8s-cluster-gpu-zh",
+    "version": 2
+  }

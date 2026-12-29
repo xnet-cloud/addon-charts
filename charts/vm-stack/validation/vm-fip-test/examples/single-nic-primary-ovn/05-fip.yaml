@@ -1,0 +1,13 @@
+# EIP Ready 且 VM 已启动后绑定。v4Ip 是来宾的 OVN 私网地址。
+# 192.168.21.156 → 10.252.0.21，解绑时先删除本文件中的 OvnFip。
+apiVersion: kubeovn.io/v1
+kind: OvnFip
+metadata:
+  name: vfip-primary-vm-map
+  labels:
+    lab: vm-fip-test
+spec:
+  ovnEip: vfip-primary-vm-eip
+  vpc: vfip-lan-vpc
+  v4Ip: 10.252.0.21
+  type: centralized

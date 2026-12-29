@@ -1,0 +1,77 @@
+# 先检查基础清单中各个数组元素的含义，避免以后改错磁盘或网卡。
+- op: test
+  path: /spec/template/spec/volumes/0/name
+  value: os
+- op: test
+  path: /spec/template/spec/volumes/1/name
+  value: init
+- op: test
+  path: /spec/template/spec/domain/devices/interfaces/0/name
+  value: podnet
+- op: test
+  path: /spec/template/spec/domain/devices/interfaces/1/name
+  value: private
+
+# 名称和系统盘
+- op: replace
+  path: /metadata/name
+  value: vfip-lan-vm-02
+- op: replace
+  path: /spec/template/metadata/labels/kubevirt.io~1domain
+  value: vfip-lan-vm-02
+- op: replace
+  path: /spec/template/spec/hostname
+  value: vfip-lan-vm-02
+- op: replace
+  path: /spec/dataVolumeTemplates/0/metadata/name
+  value: favorite-clone-02
+- op: replace
+  path: /spec/template/spec/volumes/0/dataVolume/name
+  value: favorite-clone-02
+
+# 分配新的私网 IP 和两枚独立 MAC。JSON Pointer 用 ~1 表示键名中的斜杠。
+- op: replace
+  path: /spec/template/metadata/annotations/vfip-lan-net.vm-fip-test.ovn.kubernetes.io~1ip_address
+  value: 10.251.0.12
+- op: replace
+  path: /spec/template/metadata/annotations/vfip-lan-net.vm-fip-test.ovn.kubernetes.io~1mac_address
+  value: "02:00:fa:22:02:11"
+- op: replace
+  path: /spec/template/spec/domain/devices/interfaces/0/macAddress
+  value: "02:00:fa:22:02:10"
+- op: replace
+  path: /spec/template/spec/domain/devices/interfaces/1/macAddress
+  value: "02:00:fa:22:02:11"
+
+# cloud-init 字段为多行字符串，须整体替换。网段和回程路由应与基础清单保持一致。
+- op: replace
+  path: /spec/template/spec/volumes/1/cloudInitNoCloud/userData
+  value: |
+    #cloud-config
+    hostname: vfip-lan-vm-02
+- op: replace
+  path: /spec/template/spec/volumes/1/cloudInitNoCloud/networkData
+  value: |
+    version: 2
+    ethernets:
+      podnet:
+        match:
+          macaddress: "02:00:fa:22:02:10"
+        dhcp4: true
+      private:
+        match:
+          macaddress: "02:00:fa:22:02:11"
+        dhcp4: false
+        mtu: 1400
+        addresses:
+          - 10.251.0.12/24
+        routes:
+          # 物理 LAN 同网段的客户端
+          - to: 192.168.20.0/22
+            via: 10.251.0.1
+          # 宿主机管理网段的客户端
+          - to: 192.168.0.0/20
+            via: 10.251.0.1
+          # 未做源地址转换的 Calico Pod
+          - to: 10.244.0.0/16
+            via: 10.251.0.1

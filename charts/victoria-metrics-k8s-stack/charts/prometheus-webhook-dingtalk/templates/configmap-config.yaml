@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  labels:
+  name: {{ .Release.Name }}-config
+data:
+  config.yml: |
+    targets:
+      webhook1:
+        url: {{ required "prometheus-webhook-dingtalk.url is required when enabled" .Values.url | quote }}
+        {{- with .Values.secret }}
+        secret: {{ . | quote }}
+        {{- end }}

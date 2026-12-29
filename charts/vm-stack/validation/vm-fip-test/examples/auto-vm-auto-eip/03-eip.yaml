@@ -1,0 +1,10 @@
+# 不填写 v4Ip。先为路由端口保留 .157，再从 vfip-lan 的剩余地址中自动分配。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: vfip-dyn-auto-eip
+  labels:
+    lab: vm-fip-test
+spec:
+  externalSubnet: vfip-lan
+  type: nat

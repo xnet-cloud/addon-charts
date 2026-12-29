@@ -1,0 +1,8 @@
+apiVersion: v2
+name: kubevirt
+version: 1.10.0
+appVersion: v1.10.0
+description: Helm packaging of the upstream kubevirt manifests
+type: application
+sources:
+  - https://github.com/kubevirt/kubevirt/tree/v1.10.0

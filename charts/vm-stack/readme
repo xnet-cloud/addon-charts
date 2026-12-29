@@ -1,0 +1,40 @@
+IMAGE=docker.io/guojianyu/ubuntu-k8s:24.04-1.36
+IMAGE_DIR=/opt/kubevirt/images
+
+mkdir -p "$IMAGE_DIR"
+
+CID=$(docker create "$IMAGE" /unused)
+
+docker cp \
+  "$CID":/disk/ubuntu-2404-k8s-1.36.qcow2 \
+  "$IMAGE_DIR/"
+
+docker rm "$CID"
+
+
+python3 -m http.server 18080 \
+  --bind 192.168.2.71 \
+  --directory /opt/kubevirt/images 
+
+curl -I \
+  http://192.168.2.71:18080/ubuntu-2404-k8s-1.36.qcow2
+
+
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: ubuntu-k8s-golden
+  namespace: default
+spec:
+  source:
+    http:
+      url: "http://192.168.2.71:18080/ubuntu-2404-k8s-1.36.qcow2"
+  contentType: kubevirt
+  storage:
+    storageClassName: nfs-storage
+    accessModes:
+      - ReadWriteOnce
+    volumeMode: Filesystem
+    resources:
+      requests:
+        storage: 75Gi

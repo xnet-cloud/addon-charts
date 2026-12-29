@@ -1,0 +1,37 @@
+# 仅用于 Kube-OVN 为主 CNI、没有 Multus 的独立测试环境。不要在当前 Calico 环境应用。
+# 先按 network-setup/README.md 准备外网与网关标签，再应用 setup/00-namespace.yaml 和 setup/00-router-eip.yaml。
+# 本文件替代 setup/01-vpc.yaml 和 setup/02-network.yaml。只在专用的空命名空间中测试，避免改变其他业务的网络。
+# vfip-lan-vpc-vfip-lan 已为此 VPC 的外部端口预留 192.168.21.157。
+apiVersion: kubeovn.io/v1
+kind: Vpc
+metadata:
+  name: vfip-lan-vpc
+  labels:
+    lab: vm-fip-test
+spec:
+  namespaces:
+    - vm-fip-test
+  enableExternal: true
+  extraExternalSubnets:
+    - vfip-lan
+  staticRoutes:
+    - cidr: 0.0.0.0/0
+      nextHopIP: 192.168.23.1
+      policy: policyDst
+---
+# 将测试命名空间的主网络绑定到自定义 VPC，无需 NetworkAttachmentDefinition。
+apiVersion: kubeovn.io/v1
+kind: Subnet
+metadata:
+  name: vfip-primary-private
+  labels:
+    lab: vm-fip-test
+spec:
+  protocol: IPv4
+  vpc: vfip-lan-vpc
+  provider: ovn
+  namespaces:
+    - vm-fip-test
+  cidrBlock: 10.252.0.0/24
+  gateway: 10.252.0.1
+  natOutgoing: false

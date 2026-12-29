@@ -1,0 +1,57 @@
+# vm-stack 0.5.0 镜像清单，可直接作为 Helm -f 参数使用。
+# 统一镜像仓库时取消下三行注释。镜像平铺在项目下，例如 harbor.example.com/vm/virt-api:v1.10.0。
+# global:
+#   registry:
+#     address: harbor.example.com/vm
+
+kubevirt:
+  images:
+    virt-operator: quay.io/kubevirt/virt-operator:v1.10.0
+    virt-api: quay.io/kubevirt/virt-api:v1.10.0
+    virt-controller: quay.io/kubevirt/virt-controller:v1.10.0
+    virt-handler: quay.io/kubevirt/virt-handler:v1.10.0
+    virt-launcher: quay.io/kubevirt/virt-launcher:v1.10.0
+    virt-template-apiserver: quay.io/kubevirt/virt-template-apiserver:v0.3.0
+    virt-template-controller: quay.io/kubevirt/virt-template-controller:v0.3.0
+    # 导出及按需启用的功能
+    virt-exportproxy: quay.io/kubevirt/virt-exportproxy:v1.10.0
+    virt-exportserver: quay.io/kubevirt/virt-exportserver:v1.10.0
+    virt-synchronization-controller: quay.io/kubevirt/virt-synchronization-controller:v1.10.0
+    pr-helper: quay.io/kubevirt/pr-helper:v1.10.0
+    sidecar-shim: quay.io/kubevirt/sidecar-shim:v1.10.0
+    libguestfs-tools: quay.io/kubevirt/libguestfs-tools:v1.10.0
+
+cdi:
+  images:
+    cdi-operator: quay.io/kubevirt/cdi-operator:v1.67.0
+    cdi-apiserver: quay.io/kubevirt/cdi-apiserver:v1.67.0
+    cdi-controller: quay.io/kubevirt/cdi-controller:v1.67.0
+    cdi-importer: quay.io/kubevirt/cdi-importer:v1.67.0
+    cdi-cloner: quay.io/kubevirt/cdi-cloner:v1.67.0
+    cdi-uploadproxy: quay.io/kubevirt/cdi-uploadproxy:v1.67.0
+    cdi-uploadserver: quay.io/kubevirt/cdi-uploadserver:v1.67.0
+    # OVIRT_POPULATOR_IMAGE 同样使用 cdi-importer。
+
+multus:
+  # 安装容器和守护进程共用。
+  image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
+
+kube-ovn:
+  global:
+    registry:
+      address: docker.io/kubeovn
+    images:
+      # docker.io/kubeovn/kube-ovn:v1.17.5
+      kubeovn:
+        repository: kube-ovn
+        tag: v1.17.5
+      # VPC NAT 网关按需使用 docker.io/kubeovn/vpc-nat-gateway:v1.17.5
+      natgateway:
+        repository: vpc-nat-gateway
+        tag: v1.17.5
+  # 仅 DPDK 模式使用 docker.io/kubeovn/kube-ovn:v1.17.5-dpdk
+  DPDK_IMAGE_TAG: v1.17.5-dpdk
+
+cleanup:
+  # 卸载 Hook 使用，离线部署时也需同步。
+  image: docker.io/alpine/kubectl:1.33.4

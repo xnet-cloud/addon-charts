@@ -1,0 +1,8 @@
+# VM、系统盘、附加网络定义和探测 Pod 都放在这个命名空间里。
+# Kube-OVN 的 VPC、子网、EIP 和 FIP 是集群级资源。
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vm-fip-test
+  labels:
+    lab: vm-fip-test

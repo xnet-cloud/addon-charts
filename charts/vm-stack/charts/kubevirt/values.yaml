@@ -1,0 +1,17 @@
+createNamespace: true
+spec: {}
+images:
+  virt-operator: quay.io/kubevirt/virt-operator:v1.10.0
+  virt-api: quay.io/kubevirt/virt-api:v1.10.0
+  virt-controller: quay.io/kubevirt/virt-controller:v1.10.0
+  virt-handler: quay.io/kubevirt/virt-handler:v1.10.0
+  virt-launcher: quay.io/kubevirt/virt-launcher:v1.10.0
+  virt-template-apiserver: quay.io/kubevirt/virt-template-apiserver:v0.3.0
+  virt-template-controller: quay.io/kubevirt/virt-template-controller:v0.3.0
+  # 导出及按需启用的功能
+  virt-exportproxy: quay.io/kubevirt/virt-exportproxy:v1.10.0
+  virt-exportserver: quay.io/kubevirt/virt-exportserver:v1.10.0
+  virt-synchronization-controller: quay.io/kubevirt/virt-synchronization-controller:v1.10.0
+  pr-helper: quay.io/kubevirt/pr-helper:v1.10.0
+  sidecar-shim: quay.io/kubevirt/sidecar-shim:v1.10.0
+  libguestfs-tools: quay.io/kubevirt/libguestfs-tools:v1.10.0

@@ -1,0 +1,23 @@
+{{ range .Values.extraObjects }}
+---
+{{- /* tpl first (allow {{ }} in values), then drop nodePort when type is not NodePort/LoadBalancer */ -}}
+{{- $obj := tpl (toYaml .) $ | fromYaml }}
+{{- if and (eq ($obj.kind | default "") "Grafana") (((($obj.spec).service).spec).ports) }}
+  {{- $svc := $obj.spec.service.spec }}
+  {{- $type := $svc.type | default "ClusterIP" }}
+  {{- $keepNodePort := or (eq $type "NodePort") (eq $type "LoadBalancer") }}
+  {{- $ports := list }}
+  {{- range $p := $svc.ports }}
+    {{- $port := deepCopy $p }}
+    {{- $np := index $port "nodePort" }}
+    {{- if or (not $keepNodePort) (empty $np) (eq (printf "%v" $np) "0") (eq (printf "%v" $np) "<nil>") }}
+      {{- $_ := unset $port "nodePort" }}
+    {{- else }}
+      {{- $_ := set $port "nodePort" (int $np) }}
+    {{- end }}
+    {{- $ports = append $ports $port }}
+  {{- end }}
+  {{- $_ := set $svc "ports" $ports }}
+{{- end }}
+{{ toYaml $obj }}
+{{ end }}

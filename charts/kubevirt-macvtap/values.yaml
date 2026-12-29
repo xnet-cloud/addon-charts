@@ -1,4 +1,16 @@
 namespaceOverride: ""
+cdi:
+  enabled: true
+  # CDI/cdi is cluster-scoped; this namespace hosts the CDI Operator and workload resources.
+  namespace: cdi
+  createNamespace: true
+  images:
+    # Keep CDI image names unchanged; replace the registry prefix for a private mirror.
+    registry: quay.io/kubevirt
+    tag: v1.67.0
+    pullPolicy: IfNotPresent
+  # Optional Kubernetes imagePullSecrets for the CDI Operator and workload pods.
+  imagePullSecrets: []
 multus:
   enabled: true
   namespace: kube-system
@@ -15,7 +27,7 @@ kubevirt:
     enabled: true
     name: macvtap
     domainAttachmentType: tap
-  useEmulation: true
+  useEmulation: false
 macvtap:
   cni:
     enabled: true
@@ -72,6 +84,9 @@ cleanup:
     pullPolicy: IfNotPresent
   timeout: 15m
   activeDeadlineSeconds: 3600
+  # Retry transient API and deletion failures without failing the cleanup Job.
+  retryCount: 3
+  retryDelaySeconds: 2
   # Delete VM/VMI API objects on uninstall. PVCs and backing storage are NOT deleted.
   # Keep false to protect VM definitions; set true for a fully disposable lab.
   deleteVirtualMachines: true

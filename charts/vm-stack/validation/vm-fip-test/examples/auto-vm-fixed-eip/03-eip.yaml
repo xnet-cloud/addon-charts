@@ -1,0 +1,11 @@
+# 指定已预留的外网地址。先释放其他示例占用的 .156。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: vfip-dyn-fixed-eip
+  labels:
+    lab: vm-fip-test
+spec:
+  externalSubnet: vfip-lan
+  type: nat
+  v4Ip: 192.168.21.156

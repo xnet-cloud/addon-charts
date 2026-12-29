@@ -1,0 +1,12 @@
+# 在外部子网 vfip-lan 上申请一个已预留的 LAN 地址。每台对外暴露的 VM 使用不同地址。
+# EIP 绑定在 OVN 上，不需要手动给 eno1 添加这个地址。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: vfip-eno1-eip
+  labels:
+    lab: vm-fip-test
+spec:
+  externalSubnet: vfip-lan
+  type: nat
+  v4Ip: 192.168.21.156

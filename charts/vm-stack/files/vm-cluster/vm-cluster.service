@@ -1,0 +1,16 @@
+[Unit]
+Description=Bootstrap Kubernetes node
+After=network-online.target containerd.service
+Wants=network-online.target containerd.service
+
+[Service]
+Environment=KUBECONFIG=/etc/kubernetes/admin.conf
+Environment=HOME=/root
+EnvironmentFile=/etc/vm-cluster/cluster.env
+ExecStart=/usr/bin/python3 -u /etc/vm-cluster/bootstrap.py
+Restart=on-failure
+RestartSec=10
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

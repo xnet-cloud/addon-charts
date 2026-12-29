@@ -1,0 +1,15 @@
+annotations:
+  artifacthub.io/links: |
+    - name: Helm chart source
+      url: https://github.com/deliveryhero/helm-charts/tree/master/stable/prometheus-k8s-events-exporter
+apiVersion: v2
+appVersion: v1.0.0
+description: Exporter for kubernetes events
+home: https://github.com/caicloud/event_exporter
+maintainers:
+- name: max-rocket-internet
+  url: https://github.com/max-rocket-internet
+name: prometheus-k8s-events-exporter
+sources:
+- https://github.com/caicloud/event_exporter
+version: 0.2.3

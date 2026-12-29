@@ -1,0 +1,84 @@
+# Calico 主 CNI + Kube-OVN 附加网络。virt-launcher 保留 Calico，来宾只接入 OVN 私网。
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vfip-single-vm
+  namespace: vm-fip-test
+  labels:
+    lab: vm-fip-test
+spec:
+  runStrategy: Always
+  dataVolumeTemplates:
+    - metadata:
+        name: vfip-single-vm-disk
+      spec:
+        source:
+          pvc:
+            namespace: default
+            name: ubuntu-k8s-golden
+        storage:
+          resources:
+            requests:
+              storage: 75Gi
+  template:
+    metadata:
+      labels:
+        lab: vm-fip-test
+        kubevirt.io/domain: vfip-single-vm
+      annotations:
+        # 地址、MAC 与下面的网卡、cloud-init 和 05-fip.yaml 配套。
+        vfip-lan-net.vm-fip-test.ovn.kubernetes.io/ip_address: 10.251.0.21
+        vfip-lan-net.vm-fip-test.ovn.kubernetes.io/mac_address: "02:00:fa:22:05:11"
+    spec:
+      hostname: vfip-single-vm
+      terminationGracePeriodSeconds: 15
+      domain:
+        cpu:
+          cores: 1
+        resources:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+        devices:
+          # 不将 Pod 的默认网卡自动接入来宾。
+          autoattachPodInterface: false
+          disks:
+            - name: os
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: init
+              disk:
+                bus: virtio
+          interfaces:
+            - name: private
+              bridge: {}
+              macAddress: "02:00:fa:22:05:11"
+      networks:
+        - name: private
+          multus:
+            networkName: vfip-lan-net
+      volumes:
+        - name: os
+          dataVolume:
+            name: vfip-single-vm-disk
+        - name: init
+          cloudInitNoCloud:
+            # 登录策略沿用黄金镜像。
+            userData: |
+              #cloud-config
+              hostname: vfip-single-vm
+            # 只有一张网卡，所有跨网段回包都走 VPC 私网网关。
+            networkData: |
+              version: 2
+              ethernets:
+                private:
+                  match:
+                    macaddress: "02:00:fa:22:05:11"
+                  dhcp4: false
+                  mtu: 1400
+                  addresses:
+                    - 10.251.0.21/24
+                  routes:
+                    - to: 0.0.0.0/0
+                      via: 10.251.0.1

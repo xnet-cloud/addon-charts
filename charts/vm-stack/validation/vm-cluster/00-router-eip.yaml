@@ -1,0 +1,11 @@
+# 独立部署时使用 .157，复用已有 VPC 时跳过本文件和 01-vpc.yaml。
+# Kube-OVN 根据 <VPC 名>-<外部子网名> 查找路由端口的地址资源。
+# 端口 MAC 由控制器生成。删除这个对象会影响对应路由端口。
+apiVersion: kubeovn.io/v1
+kind: OvnEip
+metadata:
+  name: admin-lab-vpc-vfip-lan
+spec:
+  externalSubnet: vfip-lan
+  type: lrp
+  v4Ip: 192.168.21.157

@@ -1,0 +1,99 @@
+# 两张网卡各有用途。podnet 走主网络，private 通过 Kube-OVN 接收浮动 IP 流量。
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: vfip-dyn-fixed
+  namespace: vm-fip-test
+  labels:
+    lab: vm-fip-test
+spec:
+  runStrategy: Always
+  dataVolumeTemplates:
+    # 每个 VM 使用唯一的克隆盘名。删除 VM 会连同这个克隆盘一起回收。
+    - metadata:
+        name: vfip-dyn-fixed-disk
+      spec:
+        source:
+          pvc:
+            namespace: default
+            name: ubuntu-k8s-golden
+        storage:
+          resources:
+            requests:
+              storage: 75Gi
+  template:
+    metadata:
+      labels:
+        lab: vm-fip-test
+        kubevirt.io/domain: vfip-dyn-fixed
+      annotations:
+        # 只指定 MAC。Kube-OVN 从 vfip-lan-private 分配地址，来宾通过 DHCP 获取。
+        vfip-lan-net.vm-fip-test.ovn.kubernetes.io/mac_address: "02:00:fa:22:03:11"
+    spec:
+      hostname: vfip-dyn-fixed
+      terminationGracePeriodSeconds: 15
+      domain:
+        cpu:
+          cores: 1
+        resources:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+        devices:
+          disks:
+            - name: os
+              bootOrder: 1
+              disk:
+                bus: virtio
+            - name: init
+              disk:
+                bus: virtio
+          interfaces:
+            - name: podnet
+              masquerade: {}
+              macAddress: "02:00:fa:22:03:10"
+            - name: private
+              bridge: {}
+              macAddress: "02:00:fa:22:03:11"
+      networks:
+        - name: podnet
+          pod: {}
+        - name: private
+          multus:
+            networkName: vfip-lan-net
+      volumes:
+        - name: os
+          dataVolume:
+            name: vfip-dyn-fixed-disk
+        - name: init
+          cloudInitNoCloud:
+            # 账号、密码和 SSH 策略由黄金镜像提供。这里只设置主机名。
+            userData: |
+              #cloud-config
+              hostname: vfip-dyn-fixed
+            # 保留主网卡的 DHCP 默认路由，指定三类客户端的回包经过 OVN。
+            networkData: |
+              version: 2
+              ethernets:
+                podnet:
+                  match:
+                    macaddress: "02:00:fa:22:03:10"
+                  dhcp4: true
+                private:
+                  match:
+                    macaddress: "02:00:fa:22:03:11"
+                  dhcp4: true
+                  dhcp4-overrides:
+                    use-routes: false
+                    use-dns: false
+                  mtu: 1400
+                  routes:
+                    # 物理 LAN 同网段的客户端
+                    - to: 192.168.20.0/22
+                      via: 10.251.0.1
+                    # 宿主机管理网段的客户端
+                    - to: 192.168.0.0/20
+                      via: 10.251.0.1
+                    # 未做源地址转换的 Calico Pod
+                    - to: 10.244.0.0/16
+                      via: 10.251.0.1

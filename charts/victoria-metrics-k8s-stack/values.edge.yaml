@@ -1,0 +1,54 @@
+# 边缘集群覆盖配置（基于 values.yaml）
+# 仅部署采集组件，指标 remote write 到中心集群 vminsert
+
+grafana-operator:
+  enabled: false
+
+metricsServer:
+  enabled: false
+  
+vmsingle:
+  enabled: false
+
+vmcluster:
+  enabled: false
+
+vmalert:
+  enabled: false
+
+alertmanager:
+  enabled: false
+
+# 边缘不本地存日志；开 vlagent 转发到中心
+vlsingle:
+  enabled: false
+
+vlagent:
+  spec:
+    k8sCollector:
+      # 只采名称含 event-exporter 的 Pod（排除其余）
+      excludeFilter: 'kubernetes.pod_name:!~"event-exporter"'
+    extraArgs:
+      kubernetesCollector.extraFields: '{"cluster":"k8s-edge"}'
+    # 写到中心 vlsingle（默认 NodePort 31700）
+    remoteWrite:
+      - url: http://<CENTER_NODE_IP>:31700/insert/native
+
+victoria-metrics-operator:
+  enabled: true
+  serviceMonitor:
+    enabled: false
+
+vmagent:
+  enabled: true
+  spec:
+    externalLabels:
+      cluster: k8s-edge
+    # remote write 到中心集群 vminsert（按实际网络改地址）
+    # 端口须与中心 vminsert Service 一致：默认 NodePort 31600；
+    # 若中心改了 nodePort 或改为 ClusterIP，此处需同步调整为可达地址。
+    remoteWrite:
+      - url: http://<CENTER_NODE_IP>:31600/insert/0/prometheus/api/v1/write
+
+prometheus-k8s-events-exporter:
+  name-pod-tag: k8s-edge

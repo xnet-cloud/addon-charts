@@ -1,4 +1,3 @@
-
 # XNET Cloud Helm Charts
 
 Helm charts for XNET Cloud platform.
@@ -12,8 +11,12 @@ Helm charts for XNET Cloud platform.
 
 ```bash
 helm repo add xnet-cloud \
-  https://github.com/xnet-cloud/addon-charts
+  https://xnet-cloud.github.io/addon-charts
+```
 
+## Update Repository
+
+```bash
 helm repo update
 ```
 
@@ -23,32 +26,31 @@ helm repo update
 helm search repo xnet-cloud
 ```
 
+## Install XNET-Cloud
+
+```bash
+helm install xnet-cloud \
+  xnet-cloud/xnet-cloud \
+  -n xnet \
+  --create-namespace
+```
+## Uninstall XNET-Cloud
+
+```bash
+helm uninstall xnet-cloud -n xnet
+```
+
 ## Install KubeVirt Macvtap
 
 ```bash
 helm install kubevirt-macvtap \
   xnet-cloud/kubevirt-macvtap \
-  -n kubevirt \
-  --create-namespace
+  -n kube-system \
+  --create-namespace \
+  --set macvtap.devicePlugin.lowerDevice=eno1
 ```
-
-## Install XNET Cloud
+## Uninstall KubeVirt Macvtap
 
 ```bash
-helm install xnet-cloud \
-  xnet-cloud/xnet-cloud \
-  -n xnet-cloud \
-  --create-namespace
-```
-
-## Update Repository
-
-```bash
-helm repo update
-```
-
-## Uninstall
-
-```bash
-helm uninstall kubevirt-macvtap -n kubevirt
+helm uninstall kubevirt-macvtap -n kube-system
 ```

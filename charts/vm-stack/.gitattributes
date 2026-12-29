@@ -1,0 +1,3 @@
+charts/*/files/* -text
+charts/*/crds/* -text
+*.tgz binary

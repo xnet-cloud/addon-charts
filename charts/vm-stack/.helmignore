@@ -1,0 +1,13 @@
+.git/
+.gitignore
+.gitattributes
+.tools/
+validation/
+dist/
+*.local.yaml
+*.zip
+*.pyc
+*.swp
+.DS_Store
+readme
+tests/

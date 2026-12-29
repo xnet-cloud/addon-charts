@@ -1,0 +1,185 @@
+# 统一仓库时取消以下三行注释。所有镜像使用同一个项目下的原镜像名和标签。
+# 保持注释时使用下方各组件的独立地址。
+# global:
+#   registry:
+#     address: harbor.example.com/vm
+
+# 已由其他发布管理的组件，首次安装时设 enabled: false。
+# createNamespace 仅用于专用命名空间。parentCleanup 由父 Chart 固定启用。
+kubevirt:
+  enabled: true
+  createNamespace: true
+  parentCleanup: true
+  images:
+    virt-operator: quay.io/kubevirt/virt-operator:v1.10.0
+    virt-api: quay.io/kubevirt/virt-api:v1.10.0
+    virt-controller: quay.io/kubevirt/virt-controller:v1.10.0
+    virt-handler: quay.io/kubevirt/virt-handler:v1.10.0
+    virt-launcher: quay.io/kubevirt/virt-launcher:v1.10.0
+    virt-template-apiserver: quay.io/kubevirt/virt-template-apiserver:v0.3.0
+    virt-template-controller: quay.io/kubevirt/virt-template-controller:v0.3.0
+    # 导出及按需启用的功能
+    virt-exportproxy: quay.io/kubevirt/virt-exportproxy:v1.10.0
+    virt-exportserver: quay.io/kubevirt/virt-exportserver:v1.10.0
+    virt-synchronization-controller: quay.io/kubevirt/virt-synchronization-controller:v1.10.0
+    pr-helper: quay.io/kubevirt/pr-helper:v1.10.0
+    sidecar-shim: quay.io/kubevirt/sidecar-shim:v1.10.0
+    libguestfs-tools: quay.io/kubevirt/libguestfs-tools:v1.10.0
+  operator:
+    replicas: 2
+    imagePullPolicy: IfNotPresent
+    nodeSelector:
+      kubernetes.io/os: linux
+    resources:
+      requests:
+        cpu: 10m
+        memory: 450Mi
+  # 直接合并到 KubeVirt CR，可按需补充其他 spec 字段。
+  spec:
+    uninstallStrategy: BlockUninstallIfWorkloadsExist
+    imagePullPolicy: IfNotPresent
+    configuration:
+      imagePullPolicy: IfNotPresent
+      developerConfiguration:
+        featureGates: []
+        # useEmulation: true  # 仅用于没有 KVM 的测试节点
+    workloadUpdateStrategy: {}
+
+cdi:
+  enabled: true
+  # 所有 ServiceAccount 均可从任意命名空间克隆 PVC。需要隔离时关闭。
+  clone:
+    globalEnabled: true
+  createNamespace: true
+  parentCleanup: true
+  images:
+    cdi-operator: quay.io/kubevirt/cdi-operator:v1.67.0
+    cdi-apiserver: quay.io/kubevirt/cdi-apiserver:v1.67.0
+    cdi-controller: quay.io/kubevirt/cdi-controller:v1.67.0
+    cdi-importer: quay.io/kubevirt/cdi-importer:v1.67.0
+    cdi-cloner: quay.io/kubevirt/cdi-cloner:v1.67.0
+    cdi-uploadproxy: quay.io/kubevirt/cdi-uploadproxy:v1.67.0
+    cdi-uploadserver: quay.io/kubevirt/cdi-uploadserver:v1.67.0
+    # OVIRT_POPULATOR_IMAGE 同样使用 cdi-importer。
+  operator:
+    replicas: 1
+    imagePullPolicy: IfNotPresent
+    nodeSelector:
+      kubernetes.io/os: linux
+    resources:
+      requests:
+        cpu: 100m
+        memory: 150Mi
+  # CDI CR 的基础设施和导入、克隆工作负载可分别指定调度条件。
+  spec:
+    uninstallStrategy: BlockUninstallIfWorkloadsExist
+    imagePullPolicy: IfNotPresent
+    config:
+      featureGates:
+        - HonorWaitForFirstConsumer
+    infra:
+      nodeSelector:
+        kubernetes.io/os: linux
+    workload:
+      nodeSelector:
+        kubernetes.io/os: linux
+
+multus:
+  enabled: true
+  image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
+  imagePullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 100m
+      memory: 1Gi
+  initResources:
+    requests:
+      cpu: 10m
+      memory: 15Mi
+
+kube-ovn:
+  enabled: true
+  global:
+    registry:
+      address: docker.io/kubeovn
+    images:
+      # docker.io/kubeovn/kube-ovn:v1.17.5
+      kubeovn:
+        repository: kube-ovn
+        tag: v1.17.5
+      # VPC NAT 网关按需使用 docker.io/kubeovn/vpc-nat-gateway:v1.17.5
+      natgateway:
+        repository: vpc-nat-gateway
+        tag: v1.17.5
+  # 仅 DPDK 模式使用 docker.io/kubeovn/kube-ovn:v1.17.5-dpdk
+  DPDK_IMAGE_TAG: v1.17.5-dpdk
+  HYBRID_DPDK: false
+  image:
+    pullPolicy: IfNotPresent
+  namespace: kube-system
+  installMode: full
+  OVN_CENTRAL_MODE: cluster
+  MASTER_NODES: ""
+  MASTER_NODES_LABEL: node-role.kubernetes.io/control-plane
+
+  # SVC_CIDR 使用现有集群的 Service 网段。其余网段应避开现有网络。
+  ipv4:
+    SVC_CIDR: 10.96.0.0/12
+    POD_CIDR: 10.248.0.0/16
+    POD_GATEWAY: 10.248.0.1
+    JOIN_CIDR: 100.64.0.0/16
+  networking:
+    NET_STACK: ipv4
+    NETWORK_TYPE: geneve
+    TUNNEL_TYPE: geneve
+    IFACE: ""                   # 隧道网卡，留空自动选择
+    DEFAULT_VPC: ovn-cluster
+    DEFAULT_SUBNET: ovn-default
+    NODE_SUBNET: join
+    EXCLUDE_IPS: ""
+    ENABLE_EIP_SNAT: true
+    EXTERNAL_GATEWAY_CONFIG_NS: ""
+    EXTERNAL_GATEWAY_SWITCH: ""
+    ENABLE_METRICS: true
+    ENABLE_SSL: false
+  # 保留集群原有主 CNI，Kube-OVN 只提供附加网络。
+  cni_conf:
+    NON_PRIMARY_CNI: true
+    INSTALL_CNI_PLUGINS: false
+    CNI_CONF_DIR: /etc/cni/net.d/kube-ovn-secondary
+    CNI_CONFIG_PRIORITY: "99"
+    MOUNT_CNI_CONF_DIR: /etc/cni/net.d
+    CNI_BIN_DIR: /opt/cni/bin
+  kubelet_conf:
+    KUBELET_DIR: /var/lib/kubelet
+  func:
+    ENABLE_KEEP_VM_IP: true
+    ENABLE_NP: false
+    ENABLE_LB: false
+    ENABLE_NAT_GW: true
+    ENABLE_EXTERNAL_VPC: false
+    ENABLE_LIVE_MIGRATION_OPTIMIZE: true
+    ENABLE_KUBECTL_KO_AGENT: true
+
+# 由平台提前创建共享命名空间，卸载本包只移除公共 ConfigMap。
+vmCluster:
+  bootstrap:
+    enabled: true
+    namespace: admin
+    name: vm-cluster-bootstrap
+
+# 卸载前先检查业务依赖。两个超时值均以秒为单位。
+cleanup:
+  # 仅限独占测试集群。清理所有命名空间的 VM、VMI、DV、NAD 和相关 OVN 网络，保留 PVC。与 labNamespace 互斥。
+  removeWorkloads: false
+  # 仅限独占测试环境。非空时卸载会删除该命名空间下同 lab 标签的 VM、克隆盘和配套网络。
+  labNamespace: ""           # 例如 vm-fip-test，要求资源标签 lab=vm-fip-test
+  image: docker.io/alpine/kubectl:1.33.4
+  imagePullPolicy: IfNotPresent
+  activeDeadlineSeconds: 900   # 整个 Job 的最长运行时间
+  waitSeconds: 360             # 单次删除的等待时间
+  deleteCRDs: true             # 先由控制器回收默认 OVN 网络，再删除本发布管理的 CRD
+  metadata: true               # 清理组件写入的节点标签和网络注解

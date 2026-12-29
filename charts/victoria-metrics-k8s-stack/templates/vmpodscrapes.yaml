@@ -1,0 +1,22 @@
+{{- /* 默认 VMPodScrape：CR 落在 release ns，按需跨 ns 抓取 Pod */ -}}
+{{- $ctx := dict "helm" . }}
+{{- $ns := include "vm.namespace" $ctx }}
+{{- range $name, $config := .Values }}
+  {{- if and (kindIs "map" $config) ($config.enabled | default false) (hasKey $config "vmPodScrape") }}
+    {{- $scrape := $config.vmPodScrape | default dict }}
+    {{- if or (not (hasKey $scrape "enabled")) $scrape.enabled }}
+      {{- $scrapeName := $scrape.name | default (kebabcase $name) | trunc 63 | trimSuffix "-" }}
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: {{ $scrapeName }}
+  namespace: {{ $ns }}
+  {{- $extraLabels := mergeOverwrite (dict "app" "vmagent-scrape" "app.kubernetes.io/component" $scrapeName) ($scrape.labels | default dict) }}
+  {{- $_ := set $ctx "extraLabels" $extraLabels }}
+  labels: {{ include "vm.labels" $ctx | nindent 4 }}
+  {{- $_ := unset $ctx "extraLabels" }}
+spec: {{ tpl (toYaml ($scrape.spec | default dict)) $ | nindent 2 }}
+    {{- end }}
+  {{- end }}
+{{- end }}

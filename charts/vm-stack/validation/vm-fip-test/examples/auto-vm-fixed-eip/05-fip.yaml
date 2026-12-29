@@ -1,0 +1,12 @@
+# 通过 IP 对象引用 VM 的第二张网卡。先核对 kubectl get ips 中的实际对象名。
+# ipName = <VM 名>.<VM 命名空间>.<Subnet 的 provider>，依赖 --keep-vm-ip=true。
+apiVersion: kubeovn.io/v1
+kind: OvnFip
+metadata:
+  name: vfip-dyn-fixed-map
+  labels:
+    lab: vm-fip-test
+spec:
+  ovnEip: vfip-dyn-fixed-eip
+  ipName: vfip-dyn-fixed.vm-fip-test.vfip-lan-net.vm-fip-test.ovn
+  type: centralized

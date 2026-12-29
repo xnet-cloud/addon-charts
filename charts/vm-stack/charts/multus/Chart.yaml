@@ -1,0 +1,8 @@
+apiVersion: v2
+name: multus
+version: 4.3.2
+appVersion: v4.3.2
+description: Helm packaging of the upstream multus manifests
+type: application
+sources:
+  - https://github.com/k8snetworkplumbingwg/multus-cni/tree/v4.3.2

@@ -1,0 +1,7 @@
+# 仅组合单台 VM、EIP 和 FIP。共享网络、授权和可选探测均单独管理。
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - 03-eip.yaml
+  - 04-vm.yaml
+  - 05-fip.yaml

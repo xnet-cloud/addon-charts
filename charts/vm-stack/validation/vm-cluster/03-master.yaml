@@ -1,0 +1,96 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: lab-master
+  namespace: admin
+spec:
+  runStrategy: Always
+  dataVolumeTemplates:
+    - metadata:
+        name: lab-master-disk
+      spec:
+        sourceRef:
+          kind: DataSource
+          namespace: default
+          name: ubuntu-k8s-2404
+        storage:
+          storageClassName: nfs-storage
+          volumeMode: Filesystem
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 75Gi
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: lab-master
+      annotations:
+        lab-net.admin.ovn.kubernetes.io/mac_address: "02:4a:7c:37:5e:02"
+    spec:
+      hostname: lab-master
+      terminationGracePeriodSeconds: 20
+      domain:
+        cpu:
+          cores: 2
+        resources:
+          requests:
+            cpu: "2"
+            memory: 4Gi
+        devices:
+          disks:
+            - {name: os, bootOrder: 1, disk: {bus: virtio}}
+            - {name: init, disk: {bus: virtio}}
+            - {name: bootstrap, disk: {bus: virtio}}
+          interfaces:
+            - name: podnet
+              masquerade: {}
+              macAddress: "02:4a:7c:37:5e:01"
+            - name: private
+              bridge: {}
+              macAddress: "02:4a:7c:37:5e:02"
+      networks:
+        - name: podnet
+          pod: {}
+        - name: private
+          multus:
+            networkName: lab-net
+      volumes:
+        - name: os
+          dataVolume:
+            name: lab-master-disk
+        - name: bootstrap
+          configMap:
+            name: vm-cluster-bootstrap
+            volumeLabel: VMCFG
+        - name: init
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              write_files:
+                - path: /etc/vm-cluster/cluster.env
+                  permissions: '0600'
+                  content: |
+                    ROLE=master
+                    GATEWAY=10.252.0.1
+                    POD_CIDR=10.230.0.0/16
+                    SERVICE_CIDR=10.231.0.0/16
+                    CALICO_VERSION=v3.33.0
+              runcmd:
+                - |
+                  set -eu
+                  mkdir -p /run/vmcfg
+                  mount -o ro -L VMCFG /run/vmcfg
+                  trap 'umount /run/vmcfg' EXIT
+                  sh /run/vmcfg/install.sh
+            networkData: |
+              version: 2
+              ethernets:
+                uplink:
+                  match: {macaddress: "02:4a:7c:37:5e:01"}
+                  set-name: uplink
+                  dhcp4: true
+                ovn0:
+                  match: {macaddress: "02:4a:7c:37:5e:02"}
+                  set-name: ovn0
+                  dhcp4: true
+                  dhcp4-overrides: {use-routes: false, use-dns: false}

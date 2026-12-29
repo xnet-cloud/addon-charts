@@ -1,0 +1,16 @@
+# 确认网关节点已设置 external-gw=true，00-router-eip.yaml 中的 .157 已就绪。
+# Kube-OVN v1.17.5 按 extraExternalSubnets 将此 VPC 连接到 vfip-lan。
+# 现有默认外网 external 不需要修改。
+apiVersion: kubeovn.io/v1
+kind: Vpc
+metadata:
+  name: admin-lab-vpc
+spec:
+  enableExternal: true
+  extraExternalSubnets:
+    - vfip-lan
+  # nextHopIP 与 network-setup/03-external-subnet.yaml 中的 LAN 网关一致。
+  staticRoutes:
+    - cidr: 0.0.0.0/0
+      nextHopIP: 192.168.23.1
+      policy: policyDst

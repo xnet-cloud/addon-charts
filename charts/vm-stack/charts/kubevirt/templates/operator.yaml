@@ -1,0 +1,46 @@
+{{- $manifest := .Files.Get "files/operator.yaml" -}}
+{{- $registry := ((.Values.global | default dict).registry | default dict).address | default "" | trimSuffix "/" -}}
+{{- $images := dict -}}
+{{- range $key, $image := .Values.images -}}
+  {{- if $registry }}{{ $image = printf "%s/%s" $registry (base $image) }}{{ end -}}
+  {{- $_ := set $images $key $image -}}
+{{- end -}}
+{{- /* Keep the RBAC documents unchanged. Only the Deployment receives image settings. */ -}}
+{{- $envNames := dict
+    "virt-operator" "VIRT_OPERATOR_IMAGE"
+    "virt-api" "VIRT_API_IMAGE"
+    "virt-controller" "VIRT_CONTROLLER_IMAGE"
+    "virt-handler" "VIRT_HANDLER_IMAGE"
+    "virt-launcher" "VIRT_LAUNCHER_IMAGE"
+    "virt-template-apiserver" "VIRT_TEMPLATE_APISERVER_IMAGE"
+    "virt-template-controller" "VIRT_TEMPLATE_CONTROLLER_IMAGE"
+    "virt-exportproxy" "VIRT_EXPORTPROXY_IMAGE"
+    "virt-exportserver" "VIRT_EXPORTSERVER_IMAGE"
+    "virt-synchronization-controller" "VIRT_SYNCHRONIZATIONCONTROLLER_IMAGE"
+    "pr-helper" "PR_HELPER_IMAGE"
+    "sidecar-shim" "SIDECAR_SHIM_IMAGE"
+    "libguestfs-tools" "GS_IMAGE" -}}
+{{- $docs := regexSplit "(?m)^---[ \\t]*\\r?$" $manifest -1 -}}
+{{- $deploy := last $docs | fromYaml -}}
+{{- if ne $deploy.kind "Deployment" }}{{ fail "Expected virt-operator Deployment at end of operator.yaml" }}{{ end -}}
+{{- $operator := first $deploy.spec.template.spec.containers -}}
+{{- if ne $deploy.metadata.name "virt-operator" }}{{ fail "Unexpected operator Deployment" }}{{ end -}}
+{{- with .Values.operator -}}
+  {{- if hasKey . "replicas" }}{{ $_ := set $deploy.spec "replicas" .replicas }}{{ end -}}
+  {{- if hasKey . "nodeSelector" }}{{ $_ := set $deploy.spec.template.spec "nodeSelector" .nodeSelector }}{{ end -}}
+  {{- with .resources }}{{ $_ := set $operator "resources" . }}{{ end -}}
+  {{- with .imagePullPolicy }}{{ $_ := set $operator "imagePullPolicy" . }}{{ end -}}
+{{- end -}}
+{{- $_ := set $operator "image" (required "Missing kubevirt.images.virt-operator" (get $images "virt-operator")) -}}
+{{- $env := list -}}
+{{- range $item := $operator.env -}}
+  {{- if not (has $item.name (values $envNames)) }}{{ $env = append $env $item }}{{ end -}}
+{{- end -}}
+{{- range $name, $envName := $envNames -}}
+  {{- $value := required (printf "Missing kubevirt.images.%s" $name) (get $images $name) -}}
+  {{- $env = append $env (dict "name" $envName "value" $value) -}}
+{{- end -}}
+{{- $_ := set $operator "env" $env -}}
+{{ join "---" (initial $docs) | trim }}
+---
+{{ $deploy | toYaml }}

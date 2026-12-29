@@ -1,0 +1,53 @@
+# ref: https://hub.docker.com/r/rlex/prometheus-webhook-dingtalk/
+# 私有仓前缀由父 chart global.image.registry / global.imageRegistry 注入
+image: timonwong/prometheus-webhook-dingtalk
+imageTag: v1.4.0
+
+## Configure resource requests and limits
+## ref: http://kubernetes.io/docs/user-guide/compute-resources/
+##
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 500m
+
+# upgrade strategy type (e.g. Recreate or RollingUpdate)
+strategyType: Recreate
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+securityContext:
+  # Security context settings
+  runAsUser: 1000
+  fsGroup: 1000
+
+# 钉钉机器人 Webhook（由父 chart values 覆盖 url / secret）
+url: ""
+secret: ""
+
+prometheus_webhook_dingtalk:
+  serviceType: ClusterIP
+  loadBalancerIP:
+  service:
+    annotations: {}
+  templates:
+    custom: |
+      {{ define "__text_alert_list" }}{{ range . }}
+      **Time:** {{ .StartsAt | date "2006.01.02 15:04:05" }}
+      **Labels**
+      {{ range .Labels.SortedPairs }}> - {{ .Name }}: {{ .Value | markdown | html }}
+      {{ end }}
+      **Annotations**
+      {{ range .Annotations.SortedPairs }}> - {{ .Name }}: {{ .Value | markdown | html }}
+      {{ end }}
+      **Source:** [{{ .GeneratorURL }}]({{ .GeneratorURL }})
+      {{ end }}{{ end }}
+
+## Additional prometheus-webhook-dingtalk container environment variables
+extraEnv: {}
+podAnnotations: {}
+deploymentAnnotations: {}

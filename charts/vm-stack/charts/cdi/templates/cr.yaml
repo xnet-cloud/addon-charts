@@ -1,0 +1,7 @@
+{{- $cr := .Files.Get "files/cr.yaml" | fromYaml -}}
+{{- $_ := set $cr "spec" (mustMergeOverwrite $cr.spec .Values.spec) -}}
+{{- /* The parent pre-delete job removes this CR before its CRD disappears. */ -}}
+{{- if .Values.parentCleanup -}}
+{{- $_ := set $cr.metadata "annotations" (merge (dict "helm.sh/resource-policy" "keep") ($cr.metadata.annotations | default dict)) -}}
+{{- end -}}
+{{ $cr | toYaml }}

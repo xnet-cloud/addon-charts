@@ -1,0 +1,23 @@
+# 发布或回滚时，一次更新版本、展示信息和 spec.source.pvc 引用。
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataSource
+metadata:
+  name: ubuntu-k8s-2404
+  namespace: default
+  labels:
+    app.kubernetes.io/name: ubuntu-k8s
+    app.kubernetes.io/component: image-source
+    app.kubernetes.io/version: "24.04-1.36"
+    images.example.com/os: ubuntu
+    images.example.com/os-version: "24.04"
+    images.example.com/arch: amd64
+    images.example.com/type: golden
+  annotations:
+    images.example.com/display-name: "Ubuntu 24.04 LTS · Kubernetes 1.36"
+    images.example.com/description: "预装 Kubernetes 组件和容器运行时的 Ubuntu 黄金镜像"
+    images.example.com/recommended-root-disk: "90Gi"
+spec:
+  source:
+    pvc:
+      namespace: default
+      name: ubuntu-k8s-2404-136
