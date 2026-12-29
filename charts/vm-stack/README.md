@@ -72,7 +72,7 @@ helm uninstall vm-stack -n kube-system --wait --timeout 20m
 
 1. 用 `helm pull kube-ovn --repo https://kubeovn.github.io/kube-ovn/ --version <目标版本> --untar --untardir dist/upstream` 获取新版。
 2. 对比新版 CRD、默认网络和 finalizer，同步父包的 `templates/uninstall-cleanup.yaml`、`templates/_cleanup.tpl` 和 `templates/_lab.tpl`。将子包的 `templates/post-delete-hook.yaml` 移出子包，避免重复清理。
-3. 执行 `helm package dist/upstream/kube-ovn -d charts`。`charts/` 中只保留一个 Kube-OVN 依赖包。
+3. 用处理后的 `dist/upstream/kube-ovn/` 整体替换 `charts/kube-ovn/`，核对 `charts/kube-ovn/Chart.yaml` 的名称和版本。只保留展开的目录，避免同时提交同一依赖的 `.tgz`。发布时 `cr package` 会按依赖名查找本地目录。
 
 ### VM 初始化文件
 
@@ -80,10 +80,11 @@ helm uninstall vm-stack -n kube-system --wait --timeout 20m
 
 ### 应用升级
 
-- 更新本地子包 `Chart.yaml` 的 `version`、`appVersion` 和来源，同步父 `Chart.yaml` 的依赖版本并递增父包版本。同步根目录和子包的 `values.yaml` 及 `images.yaml`。
+- 更新本地子包 `Chart.yaml` 的 `version`、`appVersion` 和来源，同步父 `Chart.yaml` 的依赖版本并递增父包版本，提交更新后的 `Chart.lock`。同步根目录和子包的 `values.yaml` 及 `images.yaml`。
 - 保留引导 CRD 的 `vm-stack.io/bootstrap` 注解。Helm 升级不会更新 `crds/` 中的已有 CRD，有变化时先按上游要求迁移并更新本包管理的 CRD。
 
 ```bash
+helm dependency update . --skip-refresh
 helm lint . --strict --with-subcharts
 helm upgrade vm-stack . -n kube-system --reset-then-reuse-values --wait --timeout 20m
 ```

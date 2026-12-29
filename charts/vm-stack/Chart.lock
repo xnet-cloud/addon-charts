@@ -1,0 +1,15 @@
+dependencies:
+- name: multus
+  repository: ""
+  version: 4.3.2
+- name: kubevirt
+  repository: ""
+  version: 1.10.0
+- name: cdi
+  repository: ""
+  version: 1.67.0
+- name: kube-ovn
+  repository: ""
+  version: v1.17.5
+digest: sha256:83340b95c29e36bde423ff17f7acd30689af3f95b0da63000c0c9649b8494dce
+generated: "2026-12-29T14:57:02.8064979+08:00"
