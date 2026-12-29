@@ -24,23 +24,28 @@ apiVersion: v2
 appVersion: v1.146.0
 dependencies:
 - name: victoria-metrics-common
-  repository: oci://ghcr.io/victoriametrics/helm-charts
+  # repository: oci://ghcr.io/victoriametrics/helm-charts
+  repository: ""
   version: 0.3.10
 - condition: victoria-metrics-operator.enabled
   name: victoria-metrics-operator
-  repository: oci://ghcr.io/victoriametrics/helm-charts
+  # repository: oci://ghcr.io/victoriametrics/helm-charts
+  repository: ""
   version: 0.65.1
 - condition: kube-state-metrics.enabled
   name: kube-state-metrics
-  repository: oci://ghcr.io/prometheus-community/charts
+  # repository: oci://ghcr.io/prometheus-community/charts
+  repository: ""
   version: 7.5.1
 - condition: prometheus-node-exporter.enabled
   name: prometheus-node-exporter
-  repository: oci://ghcr.io/prometheus-community/charts
+  # repository: oci://ghcr.io/prometheus-community/charts
+  repository: ""
   version: 4.55.0
 - condition: grafana-operator.enabled
   name: grafana-operator
-  repository: https://grafana.github.io/helm-charts
+  # repository: https://grafana.github.io/helm-charts
+  repository: ""
   version: 5.24.0
 - condition: prometheus-webhook-dingtalk.enabled
   name: prometheus-webhook-dingtalk
