@@ -13,6 +13,32 @@ entries:
   kubevirt-macvtap:
   - apiVersion: v2
     appVersion: v1.10.0
+    created: "2026-12-29T07:03:31.90563378Z"
+    description: Self-contained KubeVirt, CDI, Multus, and Macvtap networking chart
+      with embedded manifests.
+    digest: e389dad3fdf9fccbb65ff5623234a84b37d8c2113eac90ae57dbee50b9f1b404
+    home: https://kubevirt.io/
+    keywords:
+    - kubevirt
+    - cdi
+    - macvtap
+    - multus
+    - virtualization
+    - networking
+    maintainers:
+    - name: XNET-CLOUD
+    name: kubevirt-macvtap
+    sources:
+    - https://github.com/kubevirt/kubevirt
+    - https://github.com/kubevirt/containerized-data-importer
+    - https://github.com/kubevirt/macvtap-cni
+    - https://github.com/k8snetworkplumbingwg/network-resources-injector
+    type: application
+    urls:
+    - https://github.com/xnet-cloud/addon-charts/releases/download/kubevirt-macvtap-0.7.1/kubevirt-macvtap-0.7.1.tgz
+    version: 0.7.1
+  - apiVersion: v2
+    appVersion: v1.10.0
     created: "2026-12-03T08:10:26.498669896Z"
     description: Self-contained KubeVirt, Multus, and Macvtap networking chart with
       embedded manifests.
@@ -35,6 +61,112 @@ entries:
     urls:
     - https://github.com/xnet-cloud/addon-charts/releases/download/kubevirt-macvtap-0.6.9/kubevirt-macvtap-0.6.9.tgz
     version: 0.6.9
+  victoria-metrics-k8s-stack:
+  - annotations:
+      artifacthub.io/category: monitoring-logging
+      artifacthub.io/changes: |
+        - support additional env variables for syncJob. See [#3052](https://github.com/VictoriaMetrics/helm-charts/issues/3052).
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Sources
+          url: https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack
+        - name: Charts repo
+          url: https://victoriametrics.github.io/helm-charts/
+        - name: Docs
+          url: https://docs.victoriametrics.com/victoriametrics/
+        - name: Changelog
+          url: https://docs.victoriametrics.com/helm/victoria-metrics-k8s-stack/changelog/
+        - name: App Changelog
+          url: https://docs.victoriametrics.com/victoriametrics/changelog/
+      artifacthub.io/operator: "true"
+      artifacthub.io/readme: |
+        # VictoriaMetrics K8s Stack Helm chart
+
+        Chart documentation is available [here](https://docs.victoriametrics.com/helm/victoria-metrics-k8s-stack/).
+        Changelog is [here](https://docs.victoriametrics.com/helm/victoria-metrics-k8s-stack/changelog/).
+    apiVersion: v2
+    appVersion: v1.146.0
+    created: "2026-12-29T07:03:32.173531724Z"
+    dependencies:
+    - name: victoria-metrics-common
+      repository: ""
+      version: 0.3.10
+    - condition: victoria-metrics-operator.enabled
+      name: victoria-metrics-operator
+      repository: ""
+      version: 0.65.1
+    - condition: kube-state-metrics.enabled
+      name: kube-state-metrics
+      repository: ""
+      version: 7.5.1
+    - condition: prometheus-node-exporter.enabled
+      name: prometheus-node-exporter
+      repository: ""
+      version: 4.55.0
+    - condition: grafana-operator.enabled
+      name: grafana-operator
+      repository: ""
+      version: 5.24.0
+    - condition: prometheus-webhook-dingtalk.enabled
+      name: prometheus-webhook-dingtalk
+      repository: ""
+      version: 0.0.3
+    - condition: prometheus-k8s-events-exporter.enabled
+      name: prometheus-k8s-events-exporter
+      repository: ""
+      version: 0.2.3
+    description: Kubernetes monitoring on VictoriaMetrics stack. Includes VictoriaMetrics
+      Operator, Grafana dashboards, ServiceScrapes and VMRules
+    digest: 0aa2a151a504a81cc4c9c6c364c1c3d132429e3c10211bb9f60f6e3e4764fdc8
+    home: https://github.com/VictoriaMetrics/helm-charts
+    icon: https://avatars.githubusercontent.com/u/43720803?s=200&v=4
+    keywords:
+    - victoriametrics
+    - operator
+    - monitoring
+    - kubernetes
+    - observability
+    - tsdb
+    - metrics
+    - metricsql
+    - timeseries
+    kubeVersion: '>=1.25.0-0'
+    name: victoria-metrics-k8s-stack
+    sources:
+    - https://github.com/VictoriaMetrics/helm-charts
+    type: application
+    urls:
+    - https://github.com/xnet-cloud/addon-charts/releases/download/victoria-metrics-k8s-stack-0.85.8/victoria-metrics-k8s-stack-0.85.8.tgz
+    version: 0.85.8
+  vm-stack:
+  - apiVersion: v2
+    created: "2026-12-29T07:03:32.375398627Z"
+    dependencies:
+    - condition: multus.enabled
+      name: multus
+      repository: ""
+      version: 4.3.2
+    - condition: kubevirt.enabled
+      name: kubevirt
+      repository: ""
+      version: 1.10.0
+    - condition: cdi.enabled
+      name: cdi
+      repository: ""
+      version: 1.67.0
+    - condition: kube-ovn.enabled
+      name: kube-ovn
+      repository: ""
+      version: v1.17.5
+    description: KubeVirt, CDI, Multus and Kube-OVN for a Kubernetes virtualization
+      platform
+    digest: 959b9bc43c3a170cf8275431806f48842569af1ff86f4bfb178a9147dc07e6f6
+    kubeVersion: '>= 1.29.0-0'
+    name: vm-stack
+    type: application
+    urls:
+    - https://github.com/xnet-cloud/addon-charts/releases/download/vm-stack-0.7.1/vm-stack-0.7.1.tgz
+    version: 0.7.1
   xnet-cloud:
   - apiVersion: v2
     appVersion: v1.10.0
@@ -53,4 +185,4 @@ entries:
     urls:
     - https://github.com/xnet-cloud/addon-charts/releases/download/xnet-cloud-0.1.0/xnet-cloud-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T08:10:26.498681969Z"
+generated: "2026-12-29T07:03:32.375408652Z"
